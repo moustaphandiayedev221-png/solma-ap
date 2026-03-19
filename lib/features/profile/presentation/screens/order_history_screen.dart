@@ -186,7 +186,6 @@ class OrderHistoryScreen extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
                                 color: statusColor.withValues(alpha: 0.3),
-                                width: 1,
                               ),
                             ),
                             child: Text(

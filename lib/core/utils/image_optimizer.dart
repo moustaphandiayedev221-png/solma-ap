@@ -69,7 +69,6 @@ class ImageOptimizer {
       fit: fit,
       cacheWidth: _safeToInt(width),
       cacheHeight: _safeToInt(height),
-      filterQuality: FilterQuality.medium,
     );
   }
 

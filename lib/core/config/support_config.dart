@@ -1,10 +1,10 @@
-/// Configuration du support client SOLMA.
+/// Configuration du support client IMASITI.
 /// Mettez à jour [phone] avec votre numéro réel (format international sans +).
 class SupportConfig {
   SupportConfig._();
 
   /// Email de support
-  static const String email = 'support@colways.com';
+  static const String email = 'moustaphandiayedev221@gmail.com';
 
   /// Numéro de téléphone (format international sans +)
   static const String phone = '221779239305';

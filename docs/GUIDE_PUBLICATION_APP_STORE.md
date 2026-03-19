@@ -1,6 +1,6 @@
-# Guide de publication SOLMA sur l'App Store
+# Guide de publication IMASITI sur l'App Store
 
-Ce guide vous accompagne étape par étape pour publier l'application **SOLMA** (Colways) sur l'App Store. Il est basé sur l'analyse de votre projet Flutter.
+Ce guide vous accompagne étape par étape pour publier l'application **IMASITI** (Colways) sur l'App Store. Il est basé sur l'analyse de votre projet Flutter.
 
 ---
 
@@ -8,12 +8,12 @@ Ce guide vous accompagne étape par étape pour publier l'application **SOLMA** 
 
 | Élément | Valeur |
 |---------|--------|
-| **Nom affiché** | SOLMA |
+| **Nom affiché** | IMASITI |
 | **Nom projet** | colways |
 | **Bundle ID** | `com.apps.colways` |
 | **Version** | 1.0.0+1 |
 | **Type** | E-commerce chaussures (Flutter + Supabase) |
-| **Fonctionnalités** | Paiement Stripe, Google/Apple Sign-In, Notifications push (Firebase) |
+| **Fonctionnalités** | Paiement à la livraison, Google/Apple Sign-In, Notifications push (Firebase) |
 
 ---
 
@@ -24,11 +24,11 @@ Ce guide vous accompagne étape par étape pour publier l'application **SOLMA** 
 Sur l’écran que vous avez ouvert :
 
 1. **Plateformes** : Garder **iOS** ✓  
-2. **Nom** : `Solma` ✓ (ou `SOLMA` si vous préférez tout en majuscules)  
+2. **Nom** : `Imasiti` ✓ (ou `IMASITI` si vous préférez tout en majuscules)  
 3. **Langue principale** : `Français` ✓  
 4. **Identifiant de lot (Bundle ID)** : `com.apps.colways` ✓  
 5. **UGS (SKU)** — **À remplir** :  
-   - Exemple : `solma-ios-001` ou `com.apps.colways`  
+   - Exemple : `imasiti-ios-001` ou `com.apps.colways`  
    - C’est un identifiant interne, invisible pour l’utilisateur. Il doit être unique dans votre compte et ne pas être modifiable après.  
 6. **Accès utilisateur** :  
    - Pour la mise en production, choisir **Accès complet**  
@@ -40,11 +40,11 @@ Après avoir renseigné l’UGS, cliquer sur **Créer**.
 
 ### Étape 1.2 — Informations générales (après création)
 
-Dans App Store Connect > votre app SOLMA :
+Dans App Store Connect > votre app IMASITI :
 
 1. **Identifiant Apple (SKU)** — Déjà défini à l’étape précédente  
 2. **Numéro de référence** (optionnel) — Pour vos propres numéros de facture ou références  
-3. **Informations sur les achats intégrés** — À configurer si vous utilisez des achats in‑app (Stripe gère les paiements, donc souvent pas nécessaire)
+3. **Informations sur les achats intégrés** — Non applicable (paiement à la livraison)
 
 ---
 
@@ -170,10 +170,11 @@ flutter build ios --release
 
 ### Étape 5.1 — Informations de l’app
 
-1. **Nom de l’app** : SOLMA (30 caractères max)  
+1. **Nom de l’app** : IMASITI (30 caractères max)  
 2. **Sous-titre** : court descriptif (30 caractères max), ex. « Chaussures premium à votre porte »  
 3. **Catégorie primaire** : Shopping  
-4. **Catégorie secondaire** : Mode (optionnel)
+4. **Catégorie secondaire** : Mode (optionnel)  
+5. **Droits relatifs au contenu** : Configurer et indiquer si le contenu est original ou sous licence.
 
 ### Étape 5.2 — Captures d’écran (obligatoire)
 
@@ -185,7 +186,7 @@ Astuce : utiliser le simulateur iPhone 15 Pro Max pour des captures nettes.
 
 ### Étape 5.3 — Description et textes
 
-- **Description** : présentation détaillée de SOLMA (jusqu’à 4000 caractères)  
+- **Description** : présentation détaillée de IMASITI (jusqu’à 4000 caractères)  
 - **Mots-clés** : mots séparés par des virgules, sans espaces (100 caractères max)  
 - **URL de support** : page d’aide ou formulaire de contact  
 - **URL de politique de confidentialité** : URL publique obtenue à l’étape 2.3
@@ -195,6 +196,32 @@ Astuce : utiliser le simulateur iPhone 15 Pro Max pour des captures nettes.
 - **Âge recommandé** : choisir selon votre contenu (en général 4+)  
 - **Copyright** : ex. `© 2026 Votre Société`  
 - **Informations de contact** : email pour les demandes App Review
+
+---
+
+## Phase 5.5 : Configuration Distribution (sections visibles dans vos captures)
+
+### Chiffrement — Documents sur le chiffrement des apps
+
+L’app utilise uniquement du chiffrement standard (HTTPS/TLS via Supabase, Firebase). La clé **ITSAppUsesNonExemptEncryption** a été ajoutée dans `ios/Runner/Info.plist` avec la valeur `false`. Aucun document supplémentaire n’est requis.
+
+### Classifications par âge
+
+- **4+** pour la plupart des pays (173 pays ou régions) ✓  
+- **URL d’adéquation à l’âge** : optionnelle. Vous pouvez laisser vide ou renseigner l’URL de votre politique de confidentialité.
+
+### Législation sur les services numériques (DSA)
+
+Si vous vendez des produits physiques dans l’UE via l’app, vous êtes probablement **commerçant**. Cliquez sur **Commencer** et mettez à jour le statut si nécessaire.
+
+### Licence de jeu Vietnam / Numéro ICP Chine
+
+- **Vietnam** : Non applicable (IMASITI n’est pas un jeu).  
+- **Chine continentale** : Si vous ne distribuez pas en Chine, ignorer. Sinon, fournir le numéro ICP si vous en avez un.
+
+### Notifications du serveur App Store / Secret partagé
+
+Non applicable à IMASITI : l’app ne vend pas de biens numériques ni d’abonnements via les achats intégrés Apple. Ces sections peuvent être ignorées.
 
 ---
 
@@ -211,7 +238,7 @@ Astuce : utiliser le simulateur iPhone 15 Pro Max pour des captures nettes.
 1. **App Store Connect** > **Mon app** > **App Privacy**  
 2. Remplir le questionnaire selon l’utilisation des données :  
    - Identifiants (email, nom) — Supabase Auth  
-   - Données financières — Stripe (si vous les traitez)  
+   - Données financières — Non applicable (paiement à la livraison)  
    - Données de diagnostic — Firebase (si utilisé)  
    - Identifiant publicitaire — si vous ne faites pas de ciblage publicitaire, indiquer « Non »
 
@@ -270,4 +297,4 @@ flutter clean && flutter pub get
 
 ---
 
-*Document généré à partir de l’analyse du projet Colways/SOLMA.*
+*Document généré à partir de l’analyse du projet Colways/IMASITI.*

@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/config/checkout_config.dart';
 import '../../../../core/providers/supabase_provider.dart';
+import '../../../../core/utils/app_logger.dart';
 
 /// Montant de livraison par défaut si aucune zone ne correspond.
-const double defaultShippingAmount = 10.0;
+const double defaultShippingAmount = CheckoutConfig.defaultShippingAmount;
 
 class DeliveryZoneRepository {
   DeliveryZoneRepository([SupabaseClient? client])
@@ -63,8 +66,12 @@ class DeliveryZoneRepository {
       if (zoneGlobal != null) {
         return (zoneGlobal['amount'] as num).toDouble();
       }
-    } catch (_) {
-      // En cas d'erreur (table absente, etc.), retourner le défaut
+    } catch (e, st) {
+      AppLogger.warn(
+        'DeliveryZoneRepository',
+        'getShippingAmount failed ($countryCode, $region): $e',
+      );
+      if (kDebugMode) debugPrint('  Stack: $st');
     }
     return defaultShippingAmount;
   }

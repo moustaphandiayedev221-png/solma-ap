@@ -33,7 +33,6 @@ class MainBottomNav extends StatelessWidget {
       ),
       child: Material(
         color: navColor,
-        elevation: 0,
         borderRadius: BorderRadius.circular(30),
         clipBehavior: Clip.antiAlias,
         child: SizedBox(
@@ -130,7 +129,6 @@ class _NavItem extends StatelessWidget {
             final showLabel = isPill && label != null && constraints.maxWidth >= (r.isCompactSmall ? 70 : 85);
             return FittedBox(
               fit: BoxFit.scaleDown,
-              alignment: Alignment.center,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,

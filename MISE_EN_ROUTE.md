@@ -1,4 +1,4 @@
-# SOLMA – Ce qu’il faut faire pour que l’application marche
+# IMASITI – Ce qu’il faut faire pour que l’application marche
 
 ## 1. Supabase (base de données + auth)
 
@@ -6,8 +6,8 @@
 Dans le **Supabase Dashboard** → **SQL Editor**, exécute dans l’ordre les fichiers SQL du dossier `supabase/migrations/` (s’ils ne sont pas déjà appliqués) :
 - `001_initial_schema.sql` jusqu’à `008_notifications.sql`
 
-### 1.2 Créer un admin (pour SOLMA Admin)
-1. Connecte-toi une fois dans l’app **SOLMA** ou **SOLMA Admin** avec le compte à promouvoir en admin (ou crée un user dans **Authentication** → **Users**).
+### 1.2 Créer un admin (pour IMASITI Admin)
+1. Connecte-toi une fois dans l’app **IMASITI** ou **IMASITI Admin** avec le compte à promouvoir en admin (ou crée un user dans **Authentication** → **Users**).
 2. Dans Supabase : **Authentication** → **Users** → clique sur l’utilisateur → copie l’**UUID**.
 3. Ouvre le script `supabase/scripts/insert_admin_user.sql`, remplace `TON_USER_ID_ICI` par cet UUID, puis exécute-le dans **SQL Editor**.
 
@@ -21,7 +21,7 @@ INSERT INTO public.admin_users (user_id) VALUES ('ton-uuid-ici');
 
 ---
 
-## 2. Application SOLMA (app mobile / client)
+## 2. Application IMASITI (app mobile / client)
 
 ### 2.1 Dépendances
 ```bash
@@ -44,7 +44,7 @@ Choisis Android ou iOS. L’app marche sans Firebase pour tout sauf les **push e
 
 ---
 
-## 3. SOLMA Admin (dashboard)
+## 3. IMASITI Admin (dashboard)
 
 ### 3.1 Dépendances
 ```bash
@@ -100,7 +100,7 @@ Sur **iOS**, les notifications en arrière-plan / app tuée **ne s’affichent p
 | 3 | Realtime activé sur la table `notifications` | ☐ |
 | 4 | `flutter pub get` dans **colways** et **colways_admin** | ☐ |
 | 5 | Firebase configuré (google-services.json + firebase_options ou flutterfire) | ☐ |
-| 6 | App SOLMA : `flutter run` → connexion, navigation, notifications en premier plan | ☐ |
+| 6 | App IMASITI : `flutter run` → connexion, navigation, notifications en premier plan | ☐ |
 | 7 | App Admin : `flutter run` → connexion admin, envoi d’une notification | ☐ |
 | 8 | Secrets FCM (project_id, client_email, private_key) dans Supabase | ☐ |
 | 9 | Clé APNs (.p8) ajoutée dans Firebase (Paramètres → Cloud Messaging → Configuration Apple) | ☐ |
@@ -109,22 +109,22 @@ Sur **iOS**, les notifications en arrière-plan / app tuée **ne s’affichent p
 
 ---
 
-## 6. Dépannage : la notification n’apparaît pas dans SOLMA
+## 6. Dépannage : la notification n’apparaît pas dans IMASITI
 
-Si tu envoies une notification depuis **colways_admin** et qu’elle n’apparaît pas dans l’app **SOLMA** :
+Si tu envoies une notification depuis **colways_admin** et qu’elle n’apparaît pas dans l’app **IMASITI** :
 
-1. **Être connecté dans SOLMA** — La liste est vide si l’utilisateur n’est pas connecté. Connecte-toi avec un compte du même projet Supabase.
+1. **Être connecté dans IMASITI** — La liste est vide si l’utilisateur n’est pas connecté. Connecte-toi avec un compte du même projet Supabase.
 2. **Tirer pour actualiser** — Sur l’écran Notifications, tire la liste vers le bas pour recharger ; les notifications « Tous les utilisateurs » s’affichent.
 3. **Realtime** — Pour les mises à jour en direct : Dashboard → Database → Replication → supabase_realtime → ajouter la table **notifications**.
-4. **Même projet Supabase** — SOLMA et colways_admin doivent utiliser la même URL et clé anon.
+4. **Même projet Supabase** — IMASITI et colways_admin doivent utiliser la même URL et clé anon.
 
 ---
 
 ## En résumé
 
 1. **Supabase** : migrations + admin_users + Realtime.
-2. **SOLMA** : `flutter pub get` + config Firebase (optionnel pour push) + `flutter run`.
-3. **SOLMA Admin** : `flutter pub get` + `flutter run` + connexion avec un compte admin.
+2. **IMASITI** : `flutter pub get` + config Firebase (optionnel pour push) + `flutter run`.
+3. **IMASITI Admin** : `flutter pub get` + `flutter run` + connexion avec un compte admin.
 4. **Push** : clé JSON du compte de service → 3 secrets Supabase → `supabase functions deploy send-push-notification`.
 
 Après ça, l’application et les notifications sont opérationnelles.

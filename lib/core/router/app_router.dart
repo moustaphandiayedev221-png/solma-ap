@@ -6,8 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../gen_l10n/app_localizations.dart';
 import 'page_transitions.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/reset_password_screen.dart';
 import '../../features/auth/presentation/screens/signup_screen.dart';
-import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/splash/presentation/screens/splash_screen.dart';
 import '../../features/main_navigation/main_navigation_screen.dart';
 import '../../features/product/presentation/screens/product_detail_screen.dart';
@@ -34,9 +34,9 @@ import '../../core/widgets/currency_settings_screen.dart';
 class AppRoutes {
   AppRoutes._();
   static const String splash = '/';
-  static const String onboarding = '/onboarding';
   static const String login = '/login';
   static const String signup = '/signup';
+  static const String resetPassword = '/reset-password';
   static const String main = '/main';
   static const String product = '/product';
   static const String productsSection = '/products/section';
@@ -63,16 +63,13 @@ class AppRoutes {
 final GlobalKey<NavigatorState> _rootKey = GlobalKey<NavigatorState>();
 
 const List<String> _protectedPaths = [
-  AppRoutes.checkout,
   AppRoutes.orderHistory,
   AppRoutes.orderDetail,
-  AppRoutes.wishlist,
   AppRoutes.addresses,
   AppRoutes.editProfile,
   AppRoutes.paymentMethods,
   AppRoutes.notifications,
   AppRoutes.privacySecurity,
-  AppRoutes.currency,
 ];
 
 bool _isProtected(String location) {
@@ -115,15 +112,6 @@ GoRouter _createGoRouter() {
         ),
       ),
       GoRoute(
-        path: AppRoutes.onboarding,
-        name: 'onboarding',
-        pageBuilder: (context, state) => buildFadeSlideTransition(
-          context: context, state: state,
-          child: const OnboardingScreen(),
-          duration: const Duration(milliseconds: 500),
-        ),
-      ),
-      GoRoute(
         path: AppRoutes.login,
         name: 'login',
         pageBuilder: (context, state) => buildFadeSlideTransition(
@@ -143,6 +131,19 @@ GoRouter _createGoRouter() {
       GoRoute(
         path: '/login-callback',
         redirect: (context, state) => AppRoutes.main,
+      ),
+      GoRoute(
+        path: AppRoutes.resetPassword,
+        name: 'resetPassword',
+        pageBuilder: (context, state) {
+          final email = state.uri.queryParameters['email'];
+          return buildFadeSlideTransition(
+            context: context,
+            state: state,
+            child: ResetPasswordScreen(initialEmail: email),
+            duration: const Duration(milliseconds: 400),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.main,

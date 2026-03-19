@@ -102,12 +102,14 @@ flutter run --dart-define=GOOGLE_WEB_CLIENT_ID=xxx.apps.googleusercontent.com \
 
 ---
 
-## 3. Redirect URLs Supabase (OAuth fallback)
+## 3. Redirect URLs Supabase (OAuth + Mot de passe oublié)
 
-Pour le fallback OAuth (Android et iOS quand le natif échoue), ajouter dans Supabase → **Authentication** → **URL Configuration** → **Redirect URLs** :
+Pour le fallback OAuth (Android et iOS quand le natif échoue) **et** pour la réinitialisation du mot de passe (lien dans l'email), ajouter dans Supabase → **Authentication** → **URL Configuration** → **Redirect URLs** :
 
 - `io.supabase.colways://login-callback/`
 - `io.supabase.colways://login-callback/**`
+
+Sans ces URLs, le lien « Mot de passe oublié » enverrait l'utilisateur vers la page web par défaut au lieu de rouvrir l'app après la réinitialisation.
 
 ---
 

@@ -2,23 +2,22 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'core/config/env_config.dart';
+import 'package:country_code_picker/country_code_picker.dart';
+import 'package:colways/gen_l10n/app_localizations.dart';
 import 'core/config/supabase_config.dart';
 import 'core/theme/app_theme.dart';
 import 'core/router/app_router.dart';
 import 'core/providers/theme_mode_provider.dart';
-import 'core/providers/locale_provider.dart';
+import 'core/utils/app_logger.dart';
 import 'features/notifications/data/local_notification_service.dart';
 import 'features/auth/presentation/widgets/session_expiration_listener.dart';
 import 'features/notifications/presentation/widgets/in_app_notification_banner.dart';
 import 'features/notifications/presentation/widgets/notification_realtime_listener.dart';
 import 'core/realtime/catalog_realtime_listener.dart';
 import 'core/widgets/connectivity_gate.dart';
-import 'package:country_code_picker/country_code_picker.dart';
-import 'package:colways/gen_l10n/app_localizations.dart';
 import 'firebase_options.dart';
 
 /// Push reçu en arrière-plan ou app tuée : le système affiche la notification
@@ -30,6 +29,30 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Verrouiller l'app en mode portrait uniquement
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+  ]);
+
+  // Gestion globale des erreurs Flutter (crash non capturés)
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    if (!kDebugMode) {
+      AppLogger.error(
+        'FlutterError',
+        details.exceptionAsString(),
+        details.exception,
+        details.stack ?? StackTrace.current,
+      );
+    }
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    if (!kDebugMode) {
+      AppLogger.error('Zone', error.toString(), error, stack);
+    }
+    return false; // laisser l'erreur se propager
+  };
 
   // Initialisation Firebase — non bloquante si indisponible (ex. simulateur sans GoogleServices)
   try {
@@ -55,10 +78,6 @@ void main() async {
     url: SupabaseConfig.urlSafe,
     anonKey: SupabaseConfig.anonKeySafe,
   );
-  if (EnvConfig.stripePublishableKey.isNotEmpty) {
-    Stripe.publishableKey = EnvConfig.stripePublishableKey;
-    await Stripe.instance.applySettings();
-  }
   runApp(
     const ProviderScope(
       child: ColwaysApp(),
@@ -79,27 +98,25 @@ class _ColwaysAppState extends ConsumerState<ColwaysApp> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(themeModeProvider.notifier).load();
-      ref.read(localeProvider.notifier).load();
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeProvider);
-    final locale = ref.watch(localeProvider);
     final router = ref.watch(goRouterProvider);
     return MaterialApp.router(
-      title: 'SOLMA',
+      title: 'IMASITI',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
-      locale: locale,
+      locale: const Locale('fr'),
       localizationsDelegates: [
         ...AppLocalizations.localizationsDelegates,
         CountryLocalizations.delegate,
       ],
-      supportedLocales: AppLocalizations.supportedLocales,
+      supportedLocales: const [Locale('fr')],
       routerConfig: router,
       builder: (context, child) {
         final theme = Theme.of(context);

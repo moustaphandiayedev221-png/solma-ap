@@ -9,7 +9,7 @@ final publicitesRepositoryProvider = Provider<PublicitesRepository>((ref) {
 
 /// Publicités actives (toutes sections, pour compatibilité).
 final publicitesProvider = FutureProvider<List<PubliciteModel>>((ref) async {
-  return ref.read(publicitesRepositoryProvider).getPublicites(limit: 20);
+  return ref.read(publicitesRepositoryProvider).getPublicites();
 });
 
 /// Publicités pour une section produit donnée (popular, tenues-africaines, sacs-a-main, sports).

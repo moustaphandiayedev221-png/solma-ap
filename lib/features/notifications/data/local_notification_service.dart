@@ -32,9 +32,7 @@ class LocalNotificationService {
 
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     const darwin = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
+      
     );
     const settings = InitializationSettings(
       android: android,
@@ -61,8 +59,6 @@ class LocalNotificationService {
           'Commandes',
           description: 'Notifications de commandes et livraisons',
           importance: Importance.high,
-          playSound: true,
-          showBadge: true,
         ),
       );
       await androidPlugin?.createNotificationChannel(
@@ -70,9 +66,6 @@ class LocalNotificationService {
           NotificationChannels.promos,
           'Offres et promos',
           description: 'Promotions et codes promo',
-          importance: Importance.defaultImportance,
-          playSound: true,
-          showBadge: true,
         ),
       );
       await androidPlugin?.createNotificationChannel(
@@ -81,8 +74,6 @@ class LocalNotificationService {
           channelName,
           description: channelDesc,
           importance: Importance.high,
-          playSound: true,
-          showBadge: true,
         ),
       );
     }
@@ -120,10 +111,11 @@ class LocalNotificationService {
     final androidDetails = AndroidNotificationDetails(
         channelId,
         channelId == NotificationChannels.orders ? 'Commandes' : 'Notifications',
-        channelDescription: 'Notifications SOLMA',
+        channelDescription: 'Notifications IMASITI',
         importance: Importance.high,
         priority: Priority.high,
-        showWhen: true,
+        icon: '@mipmap/ic_launcher',
+        largeIcon: const DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
       );
 
     const darwinDetails = DarwinNotificationDetails(

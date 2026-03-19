@@ -1,6 +1,6 @@
 import 'env_config.dart';
 
-/// Configuration Supabase — SOLMA.
+/// Configuration Supabase — IMASITI.
 ///
 /// SÉCURITÉ : En production, utiliser exclusivement --dart-define :
 ///   flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...

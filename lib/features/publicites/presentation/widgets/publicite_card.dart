@@ -16,8 +16,11 @@ class PubliciteCard extends StatelessWidget {
 
   Future<void> _onTap(BuildContext context) async {
     if (publicite.productId != null && publicite.productId!.isNotEmpty) {
+      if (!context.mounted) return;
       context.push('${AppRoutes.product}/${publicite.productId}');
-    } else if (publicite.linkUrl != null && publicite.linkUrl!.isNotEmpty) {
+      return;
+    }
+    if (publicite.linkUrl != null && publicite.linkUrl!.isNotEmpty) {
       final url = publicite.linkUrl!;
       if (url.startsWith('http://') || url.startsWith('https://')) {
         final uri = Uri.tryParse(url);
@@ -25,6 +28,7 @@ class PubliciteCard extends StatelessWidget {
           await launchUrl(uri, mode: LaunchMode.externalApplication);
         }
       } else if (url.startsWith('/')) {
+        if (!context.mounted) return;
         context.push(url);
       }
     }
@@ -53,7 +57,6 @@ class PubliciteCard extends StatelessWidget {
             child: publicite.imageUrl.isNotEmpty
                 ? ImageOptimizer.optimizedNetworkImage(
                     imageUrl: publicite.imageUrl,
-                    fit: BoxFit.cover,
                     width: double.infinity,
                     height: double.infinity,
                     errorWidget: (context, url, error) => Container(

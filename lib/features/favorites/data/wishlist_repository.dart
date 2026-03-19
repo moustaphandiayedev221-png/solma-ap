@@ -33,17 +33,30 @@ class WishlistRepository {
         .eq('product_id', productId);
   }
 
-  Future<void> toggle(String userId, String productId) async {
-    final existing = await _client
-        .from(_table)
-        .select('id')
-        .eq('user_id', userId)
-        .eq('product_id', productId)
-        .maybeSingle();
-    if (existing != null) {
-      await remove(userId, productId);
-    } else {
-      await add(userId, productId);
+  /// Toggle wishlist de manière atomique via RPC (évite les race conditions).
+  /// Retourne true si le produit a été ajouté, false s'il a été retiré.
+  Future<bool> toggle(String userId, String productId) async {
+    try {
+      final res = await _client.rpc(
+        'toggle_wishlist',
+        params: {'p_user_id': userId, 'p_product_id': productId},
+      );
+      return res as bool? ?? !(await getWishlist(userId)).contains(productId);
+    } catch (_) {
+      // Fallback si la RPC n'existe pas (migration non appliquée)
+      final existing = await _client
+          .from(_table)
+          .select('id')
+          .eq('user_id', userId)
+          .eq('product_id', productId)
+          .maybeSingle();
+      if (existing != null) {
+        await remove(userId, productId);
+        return false;
+      } else {
+        await add(userId, productId);
+        return true;
+      }
     }
   }
 }

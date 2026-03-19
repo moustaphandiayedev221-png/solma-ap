@@ -81,7 +81,6 @@ class ProductDetailColorSection extends StatelessWidget {
                         color: _isLightColor(color.hex)
                             ? theme.dividerColor
                             : Colors.transparent,
-                        width: 1,
                       ),
                     ),
                   ),

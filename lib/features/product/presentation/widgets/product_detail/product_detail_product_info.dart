@@ -5,6 +5,7 @@ import '../../../../../core/widgets/currency_selector.dart';
 import '../../../../../features/product/data/product_model.dart';
 import '../../../../../gen_l10n/app_localizations.dart';
 import '../../../../reviews/presentation/providers/review_provider.dart';
+import '../../../../sections/presentation/providers/sections_provider.dart';
 
 /// Bloc nom, catégorie, prix et sélecteur de quantité (2 lignes).
 class ProductDetailProductInfo extends ConsumerWidget {
@@ -23,10 +24,23 @@ class ProductDetailProductInfo extends ConsumerWidget {
   final int quantity;
   final ValueChanged<int> onQuantityChanged;
 
+  /// Libellé de section ou catégorie depuis Supabase ; fallback générique.
+  String _sectionOrCategoryLabel(WidgetRef ref) {
+    final sectionKey = product.section?.trim().toLowerCase();
+    if (sectionKey != null && sectionKey.isNotEmpty) {
+      final sections = ref.watch(sectionsProvider).valueOrNull;
+      final s = sections?.where((e) => e.key == sectionKey).firstOrNull;
+      if (s != null && s.displayName.isNotEmpty) return s.displayName;
+    }
+    // Pas de fallback texte "smoke" : le label doit provenir de `product_sections`.
+    return '';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final categoryLabel = _sectionOrCategoryLabel(ref);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -49,7 +63,7 @@ class ProductDetailProductInfo extends ConsumerWidget {
                           color: Colors.transparent,
                           child: Text(
                             product.name,
-                            style: theme.textTheme.titleLarge?.copyWith(
+                            style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: theme.colorScheme.onSurface,
                               height: 1.25,
@@ -69,7 +83,7 @@ class ProductDetailProductInfo extends ConsumerWidget {
                   color: Colors.transparent,
                   child: ProductPrice(
                     price: product.price,
-                    style: theme.textTheme.titleLarge?.copyWith(
+                    style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: theme.colorScheme.onSurface,
                     ),
@@ -80,14 +94,13 @@ class ProductDetailProductInfo extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    l10n.sportShoes,
+                    categoryLabel,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w400,

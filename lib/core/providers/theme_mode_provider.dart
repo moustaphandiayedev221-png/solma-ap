@@ -6,13 +6,18 @@ const String _keyThemeMode = 'theme_mode';
 
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
-  ThemeMode build() => ThemeMode.system;
+  ThemeMode build() => ThemeMode.light;
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     final name = prefs.getString(_keyThemeMode);
     if (name == null) return;
-    state = _themeModeFromString(name);
+    final mode = _themeModeFromString(name);
+    if (mode == ThemeMode.system) {
+      state = ThemeMode.light;
+    } else {
+      state = mode;
+    }
   }
 
   Future<void> setMode(ThemeMode mode) async {
@@ -27,8 +32,10 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
         return ThemeMode.dark;
       case 'light':
         return ThemeMode.light;
-      default:
+      case 'system':
         return ThemeMode.system;
+      default:
+        return ThemeMode.light;
     }
   }
 

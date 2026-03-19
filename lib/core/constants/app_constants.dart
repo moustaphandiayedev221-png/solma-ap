@@ -2,11 +2,10 @@
 class AppConstants {
   AppConstants._();
 
-  static const String appName = 'SOLMA';
+  static const String appName = 'IMASITI';
   static const String appTagline = 'Time Journey With Premium Shoes';
 
   // Storage keys
-  static const String keyOnboardingDone = 'onboarding_done';
   static const String keyThemeMode = 'theme_mode';
   static const String keyLocale = 'locale';
   static const String keyFavorites = 'favorites';

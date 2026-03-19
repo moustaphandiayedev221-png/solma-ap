@@ -5,6 +5,7 @@ import '../../../../core/theme/app_shadows.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../gen_l10n/app_localizations.dart';
+import '../../../../core/utils/user_friendly_error.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../data/native_auth_service.dart';
@@ -81,7 +82,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
       context.go(AppRoutes.main);
     } catch (e) {
       if (!mounted) return;
-      AppToast.show(context, message: AppLocalizations.of(context)!.errorPrefix(e.toString()), isError: true);
+      AppToast.show(
+        context,
+        message: userFriendlyErrorMessage(context, e),
+        isError: true,
+      );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -98,7 +103,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
       if (e is UserCanceledAuthException) {
         AppToast.show(context, message: AppLocalizations.of(context)!.connectionCancelled);
       } else {
-        AppToast.show(context, message: AppLocalizations.of(context)!.errorPrefix(e.toString()), isError: true);
+        AppToast.show(
+          context,
+          message: userFriendlyErrorMessage(context, e),
+          isError: true,
+        );
       }
     } finally {
       if (mounted) setState(() => _isGoogleLoading = false);
@@ -116,7 +125,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
       if (e is UserCanceledAuthException) {
         AppToast.show(context, message: AppLocalizations.of(context)!.connectionCancelled);
       } else {
-        AppToast.show(context, message: AppLocalizations.of(context)!.errorPrefix(e.toString()), isError: true);
+        AppToast.show(
+          context,
+          message: userFriendlyErrorMessage(context, e),
+          isError: true,
+        );
       }
     } finally {
       if (mounted) setState(() => _isAppleLoading = false);
@@ -153,20 +166,19 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                         ),
                         child: Material(
                           color: theme.colorScheme.primary,
-                          elevation: 0,
                           borderRadius: BorderRadius.circular(20),
                           clipBehavior: Clip.antiAlias,
                           child: SizedBox(
-                          width: 72,
+                          width: 140,
                           height: 72,
                           child: Center(
                             child: Text(
-                              'C',
+                              'IMASITI',
                               style: TextStyle(
-                                fontSize: 36,
+                                fontSize: 22,
                                 fontWeight: FontWeight.w800,
                                 color: theme.colorScheme.onPrimary,
-                                letterSpacing: -1,
+                                letterSpacing: 2,
                               ),
                             ),
                           ),
@@ -264,7 +276,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         SocialIconButton(
-                          icon: const GoogleIcon(size: 24),
+                          icon: const GoogleIcon(),
                           onPressed: _signUpWithGoogle,
                           isLoading: _isGoogleLoading,
                         ),

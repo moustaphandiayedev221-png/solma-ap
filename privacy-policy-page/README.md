@@ -1,4 +1,4 @@
-# Page Politique de confidentialité — SOLMA
+# Page Politique de confidentialité — IMASITI
 
 Cette page HTML peut être hébergée sur **GitHub Pages** pour fournir un lien à Apple dans App Store Connect.
 
@@ -22,10 +22,10 @@ La page est déjà disponible dans `docs/privacy-policy.html`.
 
 ### Option B : Dépôt dédié
 
-1. Créer un nouveau repo (ex. `solma-privacy`)
+1. Créer un nouveau repo (ex. `imasiti-privacy`)
 2. Y placer uniquement `index.html` (renommer en `index.html` à la racine)
 3. Activer GitHub Pages sur la branche `main`
-4. URL : `https://[USERNAME].github.io/solma-privacy/`
+4. URL : `https://[USERNAME].github.io/imasiti-privacy/`
 
 ## Lien pour App Store Connect
 
@@ -38,7 +38,7 @@ https://[VOTRE-USERNAME].github.io/[NOM-REPO]/privacy-policy.html
 ou, avec un dépôt dédié :
 
 ```
-https://[VOTRE-USERNAME].github.io/solma-privacy/
+https://[VOTRE-USERNAME].github.io/imasiti-privacy/
 ```
 
 Collez ce lien dans **App Store Connect** → Fiche de l'app → **URL de politique de confidentialité**.

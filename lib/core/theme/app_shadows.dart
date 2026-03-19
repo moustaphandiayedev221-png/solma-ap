@@ -169,7 +169,7 @@ class AppShadows {
     ];
   }
 
-  /// Ombre pour logos / avatars (auth, onboarding).
+  /// Ombre pour logos / avatars (auth).
   static List<BoxShadow> logo(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     if (isDark) {

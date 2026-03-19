@@ -35,7 +35,6 @@ class AuthRepository {
       email: email,
       password: password,
       data: fullName != null ? {'full_name': fullName} : null,
-      emailRedirectTo: null,
     );
   }
 
@@ -135,8 +134,23 @@ class AuthRepository {
 
   Future<void> signOut() => _client.auth.signOut();
 
+  /// Envoie un email avec un token (code à 6 chiffres) pour réinitialisation.
+  /// L'utilisateur saisit ce token dans l'app avec son nouveau mot de passe.
   Future<void> resetPassword(String email) =>
       _client.auth.resetPasswordForEmail(email);
+
+  /// Vérifie le token reçu par email et établit une session temporaire.
+  /// À appeler avant updatePassword pour le flux réinitialisation par token.
+  Future<void> verifyRecoveryToken({
+    required String email,
+    required String token,
+  }) async {
+    await _client.auth.verifyOTP(
+      email: email,
+      token: token,
+      type: OtpType.recovery,
+    );
+  }
 
   Future<void> updatePassword(String newPassword) async {
     await _client.auth.updateUser(UserAttributes(password: newPassword));

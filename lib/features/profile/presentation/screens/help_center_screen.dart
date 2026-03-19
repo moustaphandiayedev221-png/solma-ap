@@ -168,7 +168,7 @@ class HelpCenterScreen extends StatelessWidget {
     final uri = Uri(
       scheme: 'mailto',
       path: SupportConfig.email,
-      queryParameters: {'subject': 'SOLMA - ${l10n.helpCenter}'},
+      queryParameters: {'subject': 'IMASITI - ${l10n.helpCenter}'},
     );
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);
@@ -192,8 +192,8 @@ class HelpCenterScreen extends StatelessWidget {
 
   Future<void> _launchWhatsApp(BuildContext context, AppLocalizations l10n) async {
     final msg = l10n.localeName.startsWith('fr')
-        ? 'Bonjour, j\'ai une question concernant SOLMA.'
-        : 'Hi, I have a question about SOLMA.';
+        ? 'Bonjour, j\'ai une question concernant IMASITI.'
+        : 'Hi, I have a question about IMASITI.';
     final encoded = Uri.encodeComponent(msg);
     final uri = Uri.parse(
       'https://wa.me/${SupportConfig.whatsAppNumber}?text=$encoded',

@@ -5,7 +5,7 @@ import '../services/exchange_rate_service.dart';
 
 /// Provider des taux de change (cache 24h)
 final exchangeRatesProvider = FutureProvider<Map<String, double>>((ref) async {
-  return ExchangeRateService.instance.getRates(base: CurrencyConfig.baseCurrencyCode);
+  return ExchangeRateService.instance.getRates();
 });
 
 /// Provider pour la devise sélectionnée

@@ -27,6 +27,20 @@ class CategoryChips extends StatefulWidget {
   State<CategoryChips> createState() => _CategoryChipsState();
 }
 
+/// Libellé pour une catégorie : priorité nom Supabase (name_fr/name_en), fallback l10n pour slug connu.
+/// "Tout" reste en l10n car ce n'est pas une catégorie BDD.
+String _categoryDisplayName(String slug, String dbName, AppLocalizations l10n) {
+  if (slug.trim().toLowerCase() == 'all') return l10n.categoryAll;
+  // Nom depuis Supabase (déjà localisé via CategoryModel)
+  if (dbName.isNotEmpty) return dbName;
+  return switch (slug.trim().toLowerCase()) {
+    'men' => l10n.categoryMen,
+    'women' => l10n.categoryWomen,
+    'kids' => l10n.categoryKids,
+    _ => slug,
+  };
+}
+
 class _CategoryChipsState extends State<CategoryChips> {
   final ScrollController _scrollController = ScrollController();
   final List<GlobalKey> _chipKeys = [];
@@ -120,7 +134,11 @@ class _CategoryChipsState extends State<CategoryChips> {
       bySlug.putIfAbsent(slug, () => c);
     }
     final fromDb = bySlug.values.toList()..sort((a, b) => a.name.compareTo(b.name));
-    final labels = [allLabel, ...fromDb.map((c) => c.name)];
+    // Libellés localisés pour cohérence linguistique (All/Tout, Men/Hommes, etc.)
+    final labels = [
+      allLabel,
+      ...fromDb.map((c) => _categoryDisplayName(c.slug, c.name, l10n)),
+    ];
     final values = ['All', ...fromDb.map((c) => c.slug)];
     const chipHeight = 36.0;
 
@@ -216,7 +234,6 @@ class _ChipItem extends StatelessWidget {
     return Material(
       color: bgColor,
       borderRadius: BorderRadius.circular(24),
-      elevation: 0,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(24),

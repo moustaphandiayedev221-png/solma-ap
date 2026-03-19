@@ -140,7 +140,6 @@ class _LedCardContent extends StatelessWidget {
           publicite.imageUrl.isNotEmpty
               ? ImageOptimizer.optimizedNetworkImage(
                   imageUrl: publicite.imageUrl,
-                  fit: BoxFit.cover,
                   width: double.infinity,
                   height: double.infinity,
                   errorWidget: (context, url, error) => Container(

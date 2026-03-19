@@ -12,7 +12,8 @@ class BannerRepository {
 
   static const String _table = 'banners';
 
-  /// Bannières actives, triées par sort_order
+  /// Bannières actives, triées par sort_order.
+  /// Application en français uniquement.
   Future<List<BannerModel>> getActiveBanners() async {
     final res = await _client
         .from(_table)

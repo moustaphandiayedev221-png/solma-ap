@@ -103,7 +103,6 @@ class SocialIconButton extends StatelessWidget {
         ),
         child: isLoading
             ? AppButtonLoader(
-                size: 20,
                 color: theme.colorScheme.onSurface,
               )
             : icon,

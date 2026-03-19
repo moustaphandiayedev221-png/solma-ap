@@ -1,5 +1,32 @@
 /// Modèle d'un avis produit.
 class ReviewModel {
+
+  factory ReviewModel.fromJson(Map<String, dynamic> json) {
+    final profiles = json['profiles'];
+    String? fullName;
+    if (profiles is Map<String, dynamic>) {
+      fullName = profiles['full_name'] as String?;
+    }
+
+    return ReviewModel(
+      id: json['id'] as String,
+      productId: json['product_id'] as String,
+      userId: json['user_id'] as String,
+      rating: (json['rating'] as num).toInt(),
+      comment: json['comment'] as String?,
+      title: json['title'] as String?,
+      pros: json['pros'] as String?,
+      cons: json['cons'] as String?,
+      verifiedPurchase: json['verified_purchase'] as bool? ?? false,
+      helpfulCount: (json['helpful_count'] as num?)?.toInt() ?? 0,
+      notHelpfulCount: (json['not_helpful_count'] as num?)?.toInt() ?? 0,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: json['updated_at'] != null
+          ? DateTime.parse(json['updated_at'] as String)
+          : null,
+      userFullName: fullName,
+    );
+  }
   const ReviewModel({
     required this.id,
     required this.productId,
@@ -54,34 +81,6 @@ class ReviewModel {
 
   /// Nom de l'utilisateur (jointure avec profiles).
   final String? userFullName;
-
-  factory ReviewModel.fromJson(Map<String, dynamic> json) {
-    final profiles = json['profiles'];
-    String? fullName;
-    if (profiles is Map<String, dynamic>) {
-      fullName = profiles['full_name'] as String?;
-    }
-
-    return ReviewModel(
-      id: json['id'] as String,
-      productId: json['product_id'] as String,
-      userId: json['user_id'] as String,
-      rating: (json['rating'] as num).toInt(),
-      comment: json['comment'] as String?,
-      title: json['title'] as String?,
-      pros: json['pros'] as String?,
-      cons: json['cons'] as String?,
-      verifiedPurchase: json['verified_purchase'] as bool? ?? false,
-      helpfulCount: (json['helpful_count'] as num?)?.toInt() ?? 0,
-      notHelpfulCount: (json['not_helpful_count'] as num?)?.toInt() ?? 0,
-      userVote: null,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: json['updated_at'] != null
-          ? DateTime.parse(json['updated_at'] as String)
-          : null,
-      userFullName: fullName,
-    );
-  }
 
   ReviewModel copyWith({
     int? helpfulCount,

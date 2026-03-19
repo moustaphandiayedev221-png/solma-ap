@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/responsive/responsive_module.dart';
+import '../../../../core/utils/user_friendly_error.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../gen_l10n/app_localizations.dart';
@@ -90,7 +91,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       context.pop();
     } catch (e) {
       if (!mounted) return;
-      AppToast.show(context, message: AppLocalizations.of(context)!.errorGeneric, isError: true);
+      AppToast.show(
+        context,
+        message: userFriendlyErrorMessage(context, e),
+        isError: true,
+      );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -281,7 +286,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                               ),
                             ),
                             child: Row(
-                              mainAxisSize: MainAxisSize.max,
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(Icons.add, size: 22, color: theme.colorScheme.onSurface),
@@ -350,8 +354,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             onChanged: (c) => setState(() => _selectedCountryCode = c),
             onInit: (c) => _selectedCountryCode ??= c,
             initialSelection: _initialCountrySelection,
-            showCountryOnly: false,
-            showOnlyCountryWhenClosed: false,
             favorite: const ['+221', '+33', '+226', '+225', '+1', '+44', '+49'],
             padding: EdgeInsets.zero,
             textStyle: theme.textTheme.bodyLarge?.copyWith(
@@ -359,10 +361,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               color: theme.colorScheme.onSurface,
             ),
             flagWidth: 28,
-            hideSearch: false,
             showFlagMain: true,
             showFlagDialog: true,
-            alignLeft: false,
           ),
           Container(
             width: 1,

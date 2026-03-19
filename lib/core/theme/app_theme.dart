@@ -34,14 +34,11 @@ class AppTheme {
       brightness: Brightness.light,
       colorScheme: const ColorScheme.light(
         primary: _primary,
-        onPrimary: _onPrimary,
         surface: _surface,
         onSurface: _onSurface,
         surfaceContainerHighest: _surfaceVariant,
         onSurfaceVariant: _onSurfaceVariant,
         outline: _outline,
-        error: _error,
-        onError: _onPrimary,
       ),
       scaffoldBackgroundColor: _scaffoldBackground,
       fontFamily: 'Inter',
@@ -100,7 +97,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: _primary, width: 2),
+          borderSide: const BorderSide(width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         hintStyle: _font(14, FontWeight.w400, _onSurfaceVariant),
@@ -131,8 +128,6 @@ class AppTheme {
       brightness: Brightness.dark,
       colorScheme: const ColorScheme.dark(
         primary: _onPrimary,
-        onPrimary: _primary,
-        surface: dSurface,
         onSurface: dOnSurface,
         surfaceContainerHighest: dSurfaceVariant,
         onSurfaceVariant: dOnSurfaceVariant,

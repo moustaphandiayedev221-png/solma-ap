@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/responsive/responsive_module.dart';
 import '../../../../core/router/app_router.dart';
@@ -52,30 +54,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final r = context.responsive;
     final bottomPadding = MediaQuery.of(context).padding.bottom + 20.0;
     final bannersAsync = ref.watch(bannersProvider);
     final categoriesAsync = ref.watch(categoriesProvider);
     final categories = categoriesAsync.valueOrNull ?? [];
     // Tout = mélange toutes catégories ; Hommes/Femmes/Enfants = filtre par catégorie
-    final categoryFilterParam = _resolveCategoryFilter(_selectedCategory, categories);
+    final categoryFilterParam = _resolveCategoryFilter(
+      _selectedCategory,
+      categories,
+    );
     final sectionsAsync = ref.watch(sectionsProvider);
-    final sections = sectionsAsync.valueOrNull ?? _defaultSections(l10n);
-    final cartCount = ref.watch(cartItemCountProvider);
-    final unreadCountAsync = ref.watch(unreadNotificationsCountProvider);
-    final unreadCount = unreadCountAsync.valueOrNull ?? 0;
-
-    // Shimmer full page au chargement INITIAL ou en absence de connexion.
-    // Inclut "Tout", bande noire, bannière — même expérience que les sections produits.
-    final hasConnectionErrorOnBanners = bannersAsync.hasError &&
+    final sections = sectionsAsync.valueOrNull ?? <SectionModel>[];
+    // Shimmer full page uniquement au chargement INITIAL (jamais eu de données).
+    // Lors d'un refresh (realtime, pull-to-refresh), on garde les données affichées.
+    final hasConnectionErrorOnBanners =
+        bannersAsync.hasError &&
         ConnectionElegantPlaceholder.isConnectionError(bannersAsync.error!);
-    final hasConnectionErrorOnCategories = categoriesAsync.hasError &&
+    final hasConnectionErrorOnCategories =
+        categoriesAsync.hasError &&
         ConnectionElegantPlaceholder.isConnectionError(categoriesAsync.error!);
-    final isInitialLoading = bannersAsync.isLoading ||
-        categoriesAsync.isLoading ||
+    final hasConnectionErrorOnSections =
+        sectionsAsync.hasError &&
+        ConnectionElegantPlaceholder.isConnectionError(sectionsAsync.error!);
+    final isInitialLoading =
+        (bannersAsync.isLoading && !bannersAsync.hasValue) ||
+        (categoriesAsync.isLoading && !categoriesAsync.hasValue) ||
+        (sectionsAsync.isLoading && !sectionsAsync.hasValue) ||
         hasConnectionErrorOnBanners ||
-        hasConnectionErrorOnCategories;
+        hasConnectionErrorOnCategories ||
+        hasConnectionErrorOnSections;
 
     if (isInitialLoading) {
       return Scaffold(body: const HomePageShimmer());
@@ -86,7 +94,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       body: Column(
         children: [
-          // App bar fixe
+          // App bar fixe — Consumer isolé pour limiter les rebuilds (cart/notifications)
           Padding(
             padding: EdgeInsets.fromLTRB(
               r.horizontalPadding,
@@ -99,21 +107,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const _AppName(),
                 const SizedBox(width: 8),
                 const Spacer(),
-                _HeaderIcon(
-                  icon: Icons.notifications_outlined,
-                  isBlackBackground: true,
-                  showDot: unreadCount > 0,
-                  onPressed: () => context.push(AppRoutes.notifications),
-                  badgeCount: unreadCount > 0 ? unreadCount : null,
-                ),
-                const SizedBox(width: 8),
-                _HeaderIcon(
-                  icon: Icons.shopping_bag_outlined,
-                  isBlackBackground: false,
-                  onPressed: () =>
-                      ref.read(mainNavIndexProvider.notifier).state = 3,
-                  badgeCount: cartCount > 0 ? cartCount : null,
-                ),
+                const _HomeHeaderActions(),
               ],
             ),
           ),
@@ -121,80 +115,69 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async {
-                ref.invalidate(bannersProvider);
-                ref.invalidate(sectionsProvider);
-                ref.invalidate(categoriesProvider);
+                await Future.wait([
+                  ref.read(bannersProvider.notifier).refreshSilently(),
+                  ref.read(categoriesProvider.notifier).refreshSilently(),
+                  ref.read(sectionsProvider.notifier).refreshSilently(),
+                ]);
                 ref.invalidate(productCacheProvider);
                 ref.invalidate(sectionProductsByCategoryProvider);
                 ref.invalidate(publicitesProvider);
                 ref.invalidate(publicitesBySectionProvider);
-                await Future.wait([
-                  ref.read(bannersProvider.future),
-                  ref.read(sectionsProvider.future),
-                  ref.read(categoriesProvider.future),
-                ]);
               },
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
-                SliverToBoxAdapter(
-                  child: HomeBanner(banners: bannersAsync.valueOrNull ?? []),
-                ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 8, bottom: 8),
-                    child: const WhyChooseColwaysBand(),
+                  SliverToBoxAdapter(
+                    child: HomeBanner(banners: bannersAsync.valueOrNull ?? []),
                   ),
-                ),
-                SliverToBoxAdapter(
-                  key: const ValueKey('home_categories'),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      r.horizontalPadding,
-                      8,
-                      r.horizontalPadding,
-                      12,
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 8, bottom: 8),
+                      child: const WhyChooseColwaysBand(),
                     ),
-                    child: categoriesAsync.when(
-                      data: (list) {
-                        final allList = list
-                            .where((c) => c.slug.trim().toLowerCase() == 'all')
-                            .toList();
-                        final allCategory = allList.isNotEmpty
-                            ? allList.first
-                            : null;
-                        return CategoryChips(
-                          categories: list,
+                  ),
+                  SliverToBoxAdapter(
+                    key: const ValueKey('home_categories'),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        r.horizontalPadding,
+                        8,
+                        r.horizontalPadding,
+                        12,
+                      ),
+                      child: categoriesAsync.when(
+                        data: (list) {
+                          return CategoryChips(
+                            categories: list,
+                            selectedValue: _selectedCategory,
+                            onSelected: (v) => setState(() => _selectedCategory = v),
+                          );
+                        },
+                        loading: () => CategoryChips(
+                          categories: const [],
                           selectedValue: _selectedCategory,
                           onSelected: (v) =>
                               setState(() => _selectedCategory = v),
-                          categoryAllLabel: allCategory?.name,
-                        );
-                      },
-                      loading: () => CategoryChips(
-                        categories: const [],
-                        selectedValue: _selectedCategory,
-                        onSelected: (v) =>
-                            setState(() => _selectedCategory = v),
-                      ),
-                      error: (_, _) => CategoryChips(
-                        categories: const [],
-                        selectedValue: _selectedCategory,
-                        onSelected: (v) =>
-                            setState(() => _selectedCategory = v),
+                        ),
+                        error: (_, _) => CategoryChips(
+                          categories: const [],
+                          selectedValue: _selectedCategory,
+                          onSelected: (v) =>
+                              setState(() => _selectedCategory = v),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                // Sections produit + bandes (ordre et noms depuis product_sections en BDD)
-                ..._buildSectionsSlivers(
-                  context,
-                  ref,
-                  sections,
-                  categoryFilterParam,
-                ),
-                SliverToBoxAdapter(child: SizedBox(height: bottomPadding)),
-              ],
+                  // Sections produit + bandes (ordre et noms depuis product_sections en BDD)
+                  ..._buildSectionsSlivers(
+                    context,
+                    ref,
+                    sections,
+                    categoryFilterParam,
+                  ),
+                  SliverToBoxAdapter(child: SizedBox(height: bottomPadding)),
+                ],
               ),
             ),
           ),
@@ -202,14 +185,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     );
   }
-
-  /// Sections par défaut si l'API ne répond pas.
-  static List<SectionModel> _defaultSections(AppLocalizations l10n) => [
-    SectionModel(id: '', key: 'popular', displayName: l10n.sectionPopular, displayOrder: 0),
-    SectionModel(id: '', key: 'tenues-africaines', displayName: l10n.sectionTenuesAfricaines, displayOrder: 1),
-    SectionModel(id: '', key: 'sacs-a-main', displayName: l10n.sectionSacsAMain, displayOrder: 2),
-    SectionModel(id: '', key: 'sports', displayName: l10n.sectionSports, displayOrder: 3),
-  ];
 
   /// Construit les slivers des sections selon l'ordre configuré en BDD.
   /// Supporte les sections dynamiques ajoutées via l'admin.
@@ -225,10 +200,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final productsAsync = ref.watch(
         sectionProductsByCategoryProvider((s.key, categoryFilterParam)),
       );
-      final publicitesAsync =
-          s.key == 'popular' ? null : ref.watch(publicitesBySectionProvider(s.key));
-      final onRetry = () =>
-          ref.invalidate(sectionProductsByCategoryProvider((s.key, categoryFilterParam)));
+      final publicitesAsync = s.key == 'popular'
+          ? null
+          : ref.watch(publicitesBySectionProvider(s.key));
+      void onRetry() => ref.invalidate(
+        sectionProductsByCategoryProvider((s.key, categoryFilterParam)),
+      );
       slivers.addAll(
         _buildProductSectionWithBand(
           context,
@@ -255,7 +232,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     'femme': 'women',
   };
 
-  String _resolveCategoryFilter(String selected, List<CategoryModel> categories) {
+  String _resolveCategoryFilter(
+    String selected,
+    List<CategoryModel> categories,
+  ) {
     if (selected.isEmpty ||
         selected == 'All' ||
         selected.toLowerCase() == 'all') {
@@ -287,8 +267,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
     if (groups.length == 1) return products;
     final result = <ProductModel>[];
-    var indices = <String, int>{};
-    for (final k in groups.keys) indices[k] = 0;
+    final indices = <String, int>{};
+    for (final k in groups.keys) {
+      indices[k] = 0;
+    }
     var lastKey = '';
     var added = 0;
     while (added < products.length) {
@@ -335,7 +317,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return asyncProducts.when(
       data: (list) {
-        if (list.isEmpty) return []; // Section vide : ni bande ni section
         // Section Populaire : évite que deux produits de même catégorie se suivent
         final ordered = sectionKey == 'popular'
             ? _interleaveByCategory(list)
@@ -346,7 +327,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         final pubList = publicitesAsync?.valueOrNull ?? [];
         if (pubList.isNotEmpty) {
           slivers.add(
-            SliverToBoxAdapter(child: PubliciteLedCarousel(publicites: pubList)),
+            SliverToBoxAdapter(
+              child: PubliciteLedCarousel(publicites: pubList),
+            ),
           );
           slivers.add(const SliverToBoxAdapter(child: SizedBox(height: 8)));
         }
@@ -399,7 +382,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         slivers.add(const SliverToBoxAdapter(child: SizedBox(height: 8)));
         return slivers;
       },
-      loading: () => [],
+      loading: () => [
+        SliverToBoxAdapter(
+          child: _SectionLoadingPlaceholder(
+            sectionTitle: sectionTitle,
+            sectionKey: sectionKey,
+          ),
+        ),
+        const SliverToBoxAdapter(child: SizedBox(height: 8)),
+      ],
       error: (err, _) => [
         SliverToBoxAdapter(
           child: ConnectionElegantPlaceholder(
@@ -430,14 +421,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       return SliverToBoxAdapter(
         child: SizedBox(
           height: rowHeight,
-          child: Center(
-            child: Text(
-              AppLocalizations.of(context)!.noProducts,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
         ),
       );
     }
@@ -494,7 +477,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       onTap: () => context.pushProductDetail(
                         product1.id,
                         imageUrl: product1.firstImageUrl,
-                        heroSource: 'card',
                         heroTagSuffix: '$sectionKey-$i1',
                       ),
                       onAddCart: () =>
@@ -525,7 +507,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         onTap: () => context.pushProductDetail(
                           product2.id,
                           imageUrl: product2.firstImageUrl,
-                          heroSource: 'card',
                           heroTagSuffix: '$sectionKey-$i2',
                         ),
                         onAddCart: () => ref
@@ -554,27 +535,248 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-/// Nom de l'application en en-tête : style logo, élégant — responsive.
-class _AppName extends StatelessWidget {
+/// Placeholder discret pendant le chargement d'une section produit.
+/// Conserve la mise en page et évite les sauts visuels.
+class _SectionLoadingPlaceholder extends StatelessWidget {
+  const _SectionLoadingPlaceholder({
+    required this.sectionTitle,
+    required this.sectionKey,
+  });
+
+  final String sectionTitle;
+  final String sectionKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final r = context.responsive;
+    final isDark = theme.brightness == Brightness.dark;
+    final baseColor = isDark
+        ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4)
+        : theme.colorScheme.surfaceContainerHighest;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(r.horizontalPadding, 8, r.horizontalPadding, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                sectionTitle,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  fontSize: r.sectionTitleFontSize,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Shimmer.fromColors(
+            baseColor: baseColor,
+            highlightColor: baseColor.withValues(alpha: 0.3),
+            period: const Duration(milliseconds: 1200),
+            child: SizedBox(
+              height: r.productCardImageHeight(r.productCardWidthHorizontal) +
+                  (r.isCompactSmall ? 100 : 115),
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                physics: const NeverScrollableScrollPhysics(),
+                children: List.generate(
+                  2,
+                  (_) => Padding(
+                    padding: const EdgeInsets.only(right: 14),
+                    child: SizedBox(
+                      width: 2 * r.productCardWidthHorizontal + r.gap,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              height: r.productCardImageHeight(
+                                r.productCardWidthHorizontal,
+                              ),
+                              decoration: BoxDecoration(
+                                color: baseColor,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: r.gap),
+                          Expanded(
+                            child: Container(
+                              height: r.productCardImageHeight(
+                                r.productCardWidthHorizontal,
+                              ),
+                              decoration: BoxDecoration(
+                                color: baseColor,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Nom de l'application en en-tête : style logo animé, élégant — de la première I à la dernière.
+class _AppName extends StatefulWidget {
   const _AppName();
+
+  @override
+  State<_AppName> createState() => _AppNameState();
+}
+
+class _AppNameState extends State<_AppName>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 2500),
+      vsync: this,
+    )..repeat();
+    _animation = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final r = context.responsive;
-    final color = Theme.of(context).colorScheme.onSurface;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    const darkBase = Color(0xFF0D0D0D);
+    const goldHighlight = Color(0xFF4A4035);
+
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
-      child: Text(
-        'SOLMA',
-        style: TextStyle(
-          fontSize: r.isCompactSmall ? 18 : 24,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 2.0,
-          color: color,
-          height: 1.2,
+      child: IntrinsicWidth(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AnimatedBuilder(
+              animation: _animation,
+              builder: (context, child) {
+                final t = _animation.value;
+                final s1 = (t - 0.08).clamp(0.0, 1.0);
+                final s2 = (t + 0.08).clamp(0.0, 1.0);
+                return ShaderMask(
+                  blendMode: BlendMode.srcIn,
+                  shaderCallback: (bounds) => LinearGradient(
+                    colors: isDark
+                        ? [
+                            const Color(0xFFE5E5E5),
+                            goldHighlight,
+                            goldHighlight,
+                            const Color(0xFFE5E5E5),
+                          ]
+                        : [darkBase, goldHighlight, goldHighlight, darkBase],
+                    stops: [0.0, s1, s2, 1.0],
+                  ).createShader(bounds),
+                  child: child,
+                );
+              },
+              child: Text(
+                'IMASITI',
+                style: GoogleFonts.playfairDisplay(
+                  fontSize: r.isCompactSmall ? 20 : 26,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 3.5,
+                  height: 1.15,
+                  color: Colors.white,
+                  shadows: [
+                    Shadow(
+                      color: Colors.black.withValues(alpha: 0.12),
+                      offset: const Offset(0, 1),
+                      blurRadius: 2,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 5),
+            AnimatedBuilder(
+              animation: _animation,
+              builder: (context, _) {
+                final t = _animation.value;
+                final s1 = (t - 0.1).clamp(0.0, 1.0);
+                final s2 = (t + 0.1).clamp(0.0, 1.0);
+                return Container(
+                  height: 2,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        isDark ? const Color(0xFFE5E5E5) : darkBase,
+                        goldHighlight,
+                        goldHighlight,
+                        isDark ? const Color(0xFFE5E5E5) : darkBase,
+                      ],
+                      stops: [0.0, s1, s2, 1.0],
+                    ),
+                    borderRadius: BorderRadius.circular(1),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 2,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
         ),
       ),
+    );
+  }
+}
+
+/// Consumer isolé : ne rebuild que quand cart ou notifications changent.
+class _HomeHeaderActions extends ConsumerWidget {
+  const _HomeHeaderActions();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cartCount = ref.watch(cartItemCountProvider);
+    final unreadCountAsync = ref.watch(unreadNotificationsCountProvider);
+    final unreadCount = unreadCountAsync.valueOrNull ?? 0;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _HeaderIcon(
+          icon: Icons.notifications_outlined,
+          isBlackBackground: true,
+          showDot: unreadCount > 0,
+          onPressed: () => context.push(AppRoutes.notifications),
+          badgeCount: unreadCount > 0 ? unreadCount : null,
+        ),
+        const SizedBox(width: 8),
+        _HeaderIcon(
+          icon: Icons.shopping_bag_outlined,
+          onPressed: () => ref.read(mainNavIndexProvider.notifier).state = 3,
+          badgeCount: cartCount > 0 ? cartCount : null,
+        ),
+      ],
     );
   }
 }
@@ -611,7 +813,6 @@ class _HeaderIcon extends StatelessWidget {
                 ? theme.colorScheme.primary
                 : theme.colorScheme.surface,
             shape: const CircleBorder(),
-            elevation: 0,
             child: InkWell(
               onTap: onPressed,
               customBorder: const CircleBorder(),
@@ -643,7 +844,6 @@ class _HeaderIcon extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: theme.colorScheme.surface,
-                    width: 1,
                   ),
                 ),
               ),
@@ -659,11 +859,9 @@ class _HeaderIcon extends StatelessWidget {
                 constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.error,
-                  shape: BoxShape.rectangle,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: theme.colorScheme.surface,
-                    width: 1,
                   ),
                 ),
                 child: Center(

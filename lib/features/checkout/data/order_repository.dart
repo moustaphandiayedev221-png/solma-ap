@@ -3,6 +3,18 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/providers/supabase_provider.dart';
 
 class OrderModel {
+
+  factory OrderModel.fromJson(Map<String, dynamic> json) {
+    return OrderModel(
+      id: json['id'] as String,
+      userId: json['user_id'] as String,
+      status: json['status'] as String? ?? 'pending',
+      total: (json['total'] as num).toDouble(),
+      shippingAddress: json['shipping_address'] as Map<String, dynamic>?,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      items: [],
+    );
+  }
   const OrderModel({
     required this.id,
     required this.userId,
@@ -20,18 +32,6 @@ class OrderModel {
   final Map<String, dynamic>? shippingAddress;
   final DateTime createdAt;
   final List<OrderItemModel> items;
-
-  factory OrderModel.fromJson(Map<String, dynamic> json) {
-    return OrderModel(
-      id: json['id'] as String,
-      userId: json['user_id'] as String,
-      status: json['status'] as String? ?? 'pending',
-      total: (json['total'] as num).toDouble(),
-      shippingAddress: json['shipping_address'] as Map<String, dynamic>?,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      items: [],
-    );
-  }
 }
 
 class OrderItemModel {
@@ -95,31 +95,30 @@ class OrderRepository {
     );
   }
 
+  /// Récupère toutes les commandes avec leurs items en une seule requête (join).
   Future<List<OrderModel>> getOrders(String userId) async {
     final res = await _client
         .from(_ordersTable)
-        .select()
+        .select('*, order_items(*)')
         .eq('user_id', userId)
         .order('created_at', ascending: false);
-    final orders = <OrderModel>[];
-    for (final e in res as List) {
-      final order = OrderModel.fromJson(e as Map<String, dynamic>);
-      final itemsRes = await _client
-          .from(_itemsTable)
-          .select()
-          .eq('order_id', order.id);
-      final items = (itemsRes as List).map((e) {
-        final m = e as Map<String, dynamic>;
+    return (res as List).map((e) {
+      final row = e as Map<String, dynamic>;
+      final itemsRaw = row['order_items'];
+      row.remove('order_items');
+      final order = OrderModel.fromJson(row);
+      final items = (itemsRaw as List? ?? []).map((m) {
+        final item = m as Map<String, dynamic>;
         return OrderItemModel(
-          productId: m['product_id'] as String,
-          name: m['name'] as String,
-          price: (m['price'] as num).toDouble(),
-          quantity: (m['quantity'] as num).toInt(),
-          size: m['size'] as String?,
-          color: m['color'] as String?,
+          productId: item['product_id'] as String,
+          name: item['name'] as String,
+          price: (item['price'] as num).toDouble(),
+          quantity: (item['quantity'] as num).toInt(),
+          size: item['size'] as String?,
+          color: item['color'] as String?,
         );
       }).toList();
-      orders.add(OrderModel(
+      return OrderModel(
         id: order.id,
         userId: order.userId,
         status: order.status,
@@ -127,12 +126,12 @@ class OrderRepository {
         shippingAddress: order.shippingAddress,
         createdAt: order.createdAt,
         items: items,
-      ));
-    }
-    return orders;
+      );
+    }).toList();
   }
 
-  /// Crée une commande et ses lignes. Retourne l'id de la commande.
+  /// Crée une commande et ses lignes de façon atomique (RPC).
+  /// En cas d'échec, rien n'est inséré.
   Future<String> createOrder({
     required String userId,
     required double total,
@@ -141,35 +140,29 @@ class OrderRepository {
     String? promoCode,
     double discountAmount = 0,
   }) async {
-    final orderData = <String, dynamic>{
-      'user_id': userId,
-      'status': 'paid',
-      'total': total,
-      'shipping_address': shippingAddress,
-    };
-    if (promoCode != null) {
-      orderData['promo_code'] = promoCode;
-      orderData['discount_amount'] = discountAmount;
-    }
-    final orderRes = await _client
-        .from(_ordersTable)
-        .insert(orderData)
-        .select('id')
-        .single();
-    final orderId = orderRes['id'] as String;
+    final itemsJson = items
+        .map((item) => {
+              'product_id': item.productId,
+              'name': item.name,
+              'price': item.price,
+              'quantity': item.quantity,
+              'size': item.size,
+              'color': item.color,
+            })
+        .toList();
 
-    for (final item in items) {
-      await _client.from(_itemsTable).insert({
-        'order_id': orderId,
-        'product_id': item.productId,
-        'name': item.name,
-        'price': item.price,
-        'quantity': item.quantity,
-        'size': item.size,
-        'color': item.color,
-      });
-    }
-    return orderId;
+    final res = await _client.rpc(
+      'create_order_atomic',
+      params: {
+        'p_user_id': userId,
+        'p_total': total,
+        'p_shipping_address': shippingAddress,
+        'p_promo_code': promoCode,
+        'p_discount_amount': discountAmount,
+        'p_items': itemsJson,
+      },
+    );
+    return res as String;
   }
 }
 

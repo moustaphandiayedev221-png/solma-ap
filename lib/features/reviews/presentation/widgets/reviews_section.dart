@@ -111,7 +111,6 @@ class _ProfessionalReviewsSectionState
         ],
         ReviewSummary(
           productId: widget.productId,
-          showDistribution: true,
         ),
         const SizedBox(height: 24),
         reviewsAsync.when(

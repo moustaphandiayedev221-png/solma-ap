@@ -16,8 +16,7 @@ class ProductDetailSizeSection extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSizeSelected;
 
-  List<String> get _sizeLabels =>
-      product.sizes.isNotEmpty ? product.sizes : ProductDetailConstants.defaultSizes;
+  List<String> get _sizeLabels => product.sizes;
 
   @override
   Widget build(BuildContext context) {

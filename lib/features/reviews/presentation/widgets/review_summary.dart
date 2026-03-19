@@ -57,7 +57,6 @@ class ReviewSummary extends ConsumerWidget {
         Row(
           children: [
             Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
                   avgRating.toStringAsFixed(1),

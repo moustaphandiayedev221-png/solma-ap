@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// Logger centralisé pour l'application SOLMA.
+/// Logger centralisé pour l'application IMASITI.
 ///
 /// En debug : affiche les logs dans la console via debugPrint.
 /// En release : les logs sont silencieux (peut être remplacé par Sentry, Crashlytics, etc.).

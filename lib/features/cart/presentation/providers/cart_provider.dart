@@ -8,6 +8,7 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../product/data/product_model.dart';
 import '../../../product/presentation/providers/product_provider.dart';
 import '../../data/cart_repository.dart';
+import '../../data/guest_cart_storage.dart';
 
 final cartRepositoryProvider = Provider<CartRepository>((ref) => CartRepository());
 
@@ -113,14 +114,79 @@ class CartNotifier extends Notifier<CartState> {
 
   @override
   CartState build() {
-    ref.listen(currentUserProvider, (_, user) {
-      if (user != null) loadFromBackend(user.id);
+    ref.listen(currentUserProvider, (previousUser, nextUser) {
+      if (nextUser != null && previousUser == null) {
+        Future.microtask(() => _mergeGuestCartAndLoad(nextUser.id));
+      } else if (nextUser == null && previousUser != null) {
+        Future.microtask(() => _onLogout());
+      } else if (nextUser != null) {
+        Future.microtask(() => loadFromBackend(nextUser.id));
+      }
     });
+    Future.microtask(() => _initialLoad());
+    return const CartState();
+  }
+
+  Future<void> _initialLoad() async {
     final user = ref.read(currentUserProvider);
     if (user != null) {
-      Future.microtask(() => loadFromBackend(user.id));
+      final guestCart = await GuestCartStorage.load();
+      if (guestCart.items.isNotEmpty) {
+        await _mergeGuestCartToBackend(user.id, guestCart);
+      } else {
+        await loadFromBackend(user.id);
+      }
+    } else {
+      await _loadFromLocal();
     }
-    return const CartState();
+  }
+
+  Future<void> _mergeGuestCartAndLoad(String userId) async {
+    final guestCart = state;
+    if (guestCart.items.isEmpty) {
+      await loadFromBackend(userId);
+      return;
+    }
+    await _mergeGuestCartToBackend(userId, guestCart);
+  }
+
+  Future<void> _mergeGuestCartToBackend(String userId, CartState guestCart) async {
+    try {
+      final repo = ref.read(cartRepositoryProvider);
+      for (final e in guestCart.items.entries) {
+        await repo.addItem(
+          userId,
+          productId: e.key.productId,
+          quantity: e.value,
+          size: e.key.size,
+          color: e.key.color,
+        );
+      }
+      await GuestCartStorage.clear();
+      await loadFromBackend(userId);
+    } catch (e, st) {
+      debugPrint('[CartNotifier] mergeGuestCart error: $e\n$st');
+      await loadFromBackend(userId);
+    }
+  }
+
+  Future<void> _onLogout() async {
+    await GuestCartStorage.clear();
+    state = const CartState();
+  }
+
+  Future<void> _loadFromLocal() async {
+    try {
+      state = await GuestCartStorage.load();
+    } catch (e, st) {
+      debugPrint('[CartNotifier] _loadFromLocal error: $e\n$st');
+    }
+  }
+
+  Future<void> _persistGuestCartIfNeeded() async {
+    if (ref.read(currentUserProvider) == null && state.items.isNotEmpty) {
+      await GuestCartStorage.save(state);
+    }
   }
 
   Future<void> loadFromBackend(String userId) async {
@@ -143,6 +209,7 @@ class CartNotifier extends Notifier<CartState> {
     _saveRollbackIfNew(key);
     state = state.addItem(key);
     _debouncedSync(key);
+    _persistGuestCartIfNeeded();
   }
 
   /// Retire un article (décrémente) avec optimistic update + debounce backend.
@@ -151,6 +218,7 @@ class CartNotifier extends Notifier<CartState> {
     _saveRollbackIfNew(key);
     state = state.removeItem(key);
     _debouncedSync(key);
+    _persistGuestCartIfNeeded();
   }
 
   /// Retire toutes les unités d'une variante (immédiat, pas de debounce).
@@ -169,6 +237,7 @@ class CartNotifier extends Notifier<CartState> {
       rollback: previous,
       label: 'removeAll',
     );
+    _persistGuestCartIfNeeded();
   }
 
   /// Vide le panier (immédiat, pas de debounce).
@@ -183,6 +252,7 @@ class CartNotifier extends Notifier<CartState> {
       rollback: previous,
       label: 'clear',
     );
+    _persistGuestCartIfNeeded();
   }
 
   /// Sauvegarde l'état de rollback au début d'une série de modifications rapides.

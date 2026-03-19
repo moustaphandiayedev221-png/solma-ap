@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../notifications/data/notification_preferences_repository.dart';
 import '../../../../core/responsive/responsive_module.dart';
+import '../../../../core/utils/user_friendly_error.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/widgets/error_retry_widget.dart';
@@ -97,7 +98,11 @@ class NotificationsScreen extends ConsumerWidget {
                     ref.invalidate(myNotificationsProvider);
                   } catch (e) {
                     if (!context.mounted) return;
-                    AppToast.show(context, message: l10n.errorGeneric, isError: true);
+                    AppToast.show(
+                      context,
+                      message: userFriendlyErrorMessage(context, e),
+                      isError: true,
+                    );
                   }
                 },
               );
@@ -225,7 +230,7 @@ class NotificationsScreen extends ConsumerWidget {
               },
               loading: () => const Padding(
                 padding: EdgeInsets.all(48),
-                child: AppSectionLoader(minHeight: 120),
+                child: AppSectionLoader(),
               ),
               error: (err, _) => SizedBox(
                 height: 200,
@@ -296,7 +301,12 @@ class NotificationsScreen extends ConsumerWidget {
                     ref.invalidate(myNotificationsProvider);
                   } catch (e) {
                     if (!context.mounted) return;
-                    AppToast.show(context, message: AppLocalizations.of(context)!.errorGeneric, isError: true);
+                    AppToast.show(
+                      context,
+                      message: userFriendlyErrorMessage(context, e),
+                      isError: true,
+                    );
+                    return;
                   }
                   if (!context.mounted) return;
                   if (n.notificationType == 'order') {
@@ -448,15 +458,16 @@ class _QuietHoursRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final hasQuiet = prefs?.quietHoursStart != null && prefs?.quietHoursEnd != null;
     final subtitle = hasQuiet
         ? '${prefs!.quietHoursStart} - ${prefs!.quietHoursEnd}'
-        : 'Ne pas déranger la nuit';
+        : l10n.quietHoursDescription;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: Icon(Icons.nightlight_outlined, color: theme.colorScheme.primary, size: 22),
       title: Text(
-        'Heures silencieuses',
+        l10n.quietHours,
         style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
       ),
       subtitle: Text(
@@ -472,6 +483,7 @@ class _QuietHoursRow extends StatelessWidget {
 }
 
 void _showQuietHoursDialog(BuildContext context, WidgetRef ref) {
+  final l10n = AppLocalizations.of(context)!;
   final prefs = ref.read(notificationPreferencesProvider).valueOrNull;
   String? start = prefs?.quietHoursStart ?? '22:00';
   String? end = prefs?.quietHoursEnd ?? '08:00';
@@ -480,18 +492,18 @@ void _showQuietHoursDialog(BuildContext context, WidgetRef ref) {
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setState) {
         return AlertDialog(
-          title: const Text('Heures silencieuses'),
+          title: Text(l10n.quietHours),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Aucune notification entre ces heures'),
+              Text(l10n.quietHoursNoNotification),
               const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
                     child: DropdownButtonFormField<String>(
-                      value: start ?? '22:00',
-                      decoration: const InputDecoration(labelText: 'De'),
+                      initialValue: start ?? '22:00',
+                      decoration: InputDecoration(labelText: l10n.quietHoursFrom),
                       items: List.generate(24, (i) => '${i.toString().padLeft(2, '0')}:00')
                           .map((v) => DropdownMenuItem(value: v, child: Text(v)))
                           .toList(),
@@ -501,8 +513,8 @@ void _showQuietHoursDialog(BuildContext context, WidgetRef ref) {
                   const SizedBox(width: 8),
                   Expanded(
                     child: DropdownButtonFormField<String>(
-                      value: end ?? '08:00',
-                      decoration: const InputDecoration(labelText: 'À'),
+                      initialValue: end ?? '08:00',
+                      decoration: InputDecoration(labelText: l10n.quietHoursTo),
                       items: List.generate(24, (i) => '${i.toString().padLeft(2, '0')}:00')
                           .map((v) => DropdownMenuItem(value: v, child: Text(v)))
                           .toList(),
@@ -623,7 +635,6 @@ class _NotificationCard extends StatelessWidget {
       ),
       child: Material(
         color: cardColor,
-        elevation: 0,
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/router/app_router.dart';
+import '../../../../core/utils/user_friendly_error.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/soft_card.dart';
 import '../../../../gen_l10n/app_localizations.dart';
@@ -238,7 +239,11 @@ class PrivacySecurityScreen extends ConsumerWidget {
                       }
                     } catch (e) {
                       if (ctx.mounted) {
-                        AppToast.show(ctx, message: l10n.errorGeneric, isError: true);
+                        AppToast.show(
+                          ctx,
+                          message: userFriendlyErrorMessage(ctx, e),
+                          isError: true,
+                        );
                       }
                     }
                   },

@@ -9,13 +9,13 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'SOLMA';
+  String get appTitle => 'IMASITI';
 
   @override
   String get welcomeBack => 'Bon retour';
 
   @override
-  String get signInSubtitle => 'Connectez-vous pour continuer sur SOLMA';
+  String get signInSubtitle => 'Connectez-vous pour continuer sur IMASITI';
 
   @override
   String get email => 'E-mail';
@@ -52,7 +52,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get joinSubtitle =>
-      'Rejoignez SOLMA pour la meilleure expérience chaussures';
+      'Rejoignez IMASITI pour la meilleure expérience chaussures';
 
   @override
   String get fullName => 'Nom complet';
@@ -70,6 +70,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String errorPrefix(String message) {
     return 'Erreur : $message';
   }
+
+  @override
+  String get errorInvalidCredentials => 'E-mail ou mot de passe incorrect.';
+
+  @override
+  String get errorEmailAlreadyRegistered =>
+      'Un compte existe déjà avec cet e-mail.';
+
+  @override
+  String get errorEmailNotConfirmed =>
+      'Veuillez confirmer votre e-mail avant de vous connecter.';
+
+  @override
+  String get errorInvalidResetToken =>
+      'Le code de réinitialisation est invalide ou expiré.';
+
+  @override
+  String get errorWeakPassword =>
+      'Le mot de passe est trop faible. Utilisez au moins 6 caractères.';
+
+  @override
+  String get errorInvalidEmail => 'Adresse e-mail invalide.';
 
   @override
   String get navHome => 'Accueil';
@@ -241,7 +263,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacySecurityDeleteAccountContact =>
-      'Pour supprimer votre compte, contactez support@solma.com';
+      'Pour supprimer votre compte, contactez moustaphandiayedev221@gmail.com';
 
   @override
   String get notificationPreference => 'Préférences de notification';
@@ -251,18 +273,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get helpCenter => 'Centre d\'aide';
-
-  @override
-  String get language => 'Langue';
-
-  @override
-  String get selectLanguage => 'Choisir la langue';
-
-  @override
-  String get languageFrench => 'Français';
-
-  @override
-  String get languageEnglish => 'English';
 
   @override
   String get locationNotSet => 'Non renseigné';
@@ -296,6 +306,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get clear => 'Vider';
+
+  @override
+  String get confirmClearCart => 'Vider le panier ?';
 
   @override
   String get promoCode => 'Code promo';
@@ -408,35 +421,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get onboardingTitle1 =>
-      'Voyage dans le temps avec des chaussures premium';
-
-  @override
-  String get onboardingSubtitle1 =>
-      'Chaque choix malin mettra en valeur votre style partout.';
-
-  @override
-  String get onboardingTitle2 => 'Trouvez la pointure idéale';
-
-  @override
-  String get onboardingSubtitle2 =>
-      'Parcourez les collections Homme, Femme et Enfant en toute simplicité.';
-
-  @override
-  String get onboardingTitle3 => 'Paiement sécurisé et livraison rapide';
-
-  @override
-  String get onboardingSubtitle3 =>
-      'Payez en toute sécurité avec Stripe et recevez votre commande rapidement.';
+  String get appTagline => 'L\'excellence à chaque pas';
 
   @override
   String get getStarted => 'Commencer';
 
   @override
   String get next => 'Suivant';
-
-  @override
-  String get onboardingSkip => 'Passer';
 
   @override
   String get orderHistoryTitle => 'Historique des commandes';
@@ -635,6 +626,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notificationsTabSystem => 'Système';
+
+  @override
+  String get quietHours => 'Heures silencieuses';
+
+  @override
+  String get quietHoursDescription => 'Ne pas déranger la nuit';
+
+  @override
+  String get quietHoursNoNotification => 'Aucune notification entre ces heures';
+
+  @override
+  String get quietHoursFrom => 'De';
+
+  @override
+  String get quietHoursTo => 'À';
 
   @override
   String get noNotificationsFilterSubtitle =>
@@ -836,7 +842,51 @@ class AppLocalizationsFr extends AppLocalizations {
   String get forgotPassword => 'Mot de passe oublié ?';
 
   @override
-  String get resetPasswordSent => 'E-mail de réinitialisation envoyé';
+  String get sendResetLink => 'Envoyer le code';
+
+  @override
+  String get resetPasswordSent =>
+      'Un code à 6 chiffres a été envoyé à votre e-mail';
+
+  @override
+  String get resetPasswordTitle => 'Réinitialiser le mot de passe';
+
+  @override
+  String get resetPasswordSubtitle =>
+      'Saisissez le code à 6 chiffres reçu par e-mail, puis définissez votre nouveau mot de passe.';
+
+  @override
+  String get resetTokenLabel => 'Code de réinitialisation';
+
+  @override
+  String get resetTokenHint => 'Code à 6 chiffres reçu par e-mail';
+
+  @override
+  String get resetTokenRequired => 'Veuillez saisir le code';
+
+  @override
+  String get resetTokenInvalid => 'Le code doit comporter au moins 6 chiffres';
+
+  @override
+  String get resetPasswordButton => 'Mettre à jour le mot de passe';
+
+  @override
+  String get newPassword => 'Nouveau mot de passe';
+
+  @override
+  String get confirmPassword => 'Confirmer le mot de passe';
+
+  @override
+  String get confirmPasswordRequired => 'Veuillez confirmer votre mot de passe';
+
+  @override
+  String get passwordsDoNotMatch => 'Les mots de passe ne correspondent pas';
+
+  @override
+  String get passwordUpdated => 'Mot de passe mis à jour avec succès';
+
+  @override
+  String get backToLogin => 'Retour à la connexion';
 
   @override
   String get termsPrefix => 'En continuant, vous acceptez nos ';
@@ -923,7 +973,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatWelcome =>
-      'Bonjour ! Je suis l\'assistant SOLMA. Posez-moi vos questions sur la livraison, les retours, les paiements ou votre compte. Comment puis-je vous aider ?';
+      'Bonjour ! Je suis l\'assistant IMASITI. Posez-moi vos questions sur la livraison, les retours, les paiements ou votre compte. Comment puis-je vous aider ?';
 
   @override
   String get chatFallback =>
@@ -947,7 +997,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyIntro =>
-      'SOLMA s\'engage à protéger votre vie privée. Cette politique décrit comment nous collectons, utilisons et protégeons vos données personnelles.';
+      'IMASITI s\'engage à protéger votre vie privée. Cette politique décrit comment nous collectons, utilisons et protégeons vos données personnelles.';
 
   @override
   String get privacySection1Title => '1. Données que nous collectons';
@@ -968,7 +1018,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacySection3Content =>
-      'Nous nous appuyons sur des prestataires techniques de confiance : Supabase (hébergement, base de données, authentification) ; Stripe (paiements sécurisés, norme PCI-DSS) ; Firebase / Google (notifications push) ; Google et Apple (connexion sociale, si vous l\'utilisez) ; Exchange Rate API (taux de change pour l\'affichage des prix). Ces prestataires traitent vos données conformément à nos instructions et aux exigences légales.';
+      'Nous nous appuyons sur des prestataires techniques de confiance : Supabase (hébergement, base de données, authentification) ; Firebase / Google (notifications push) ; Google et Apple (connexion sociale, si vous l\'utilisez) ; Exchange Rate API (taux de change pour l\'affichage des prix). Ces prestataires traitent vos données conformément à nos instructions et aux exigences légales.';
 
   @override
   String get privacySection4Title => '4. Durée de conservation';
@@ -982,14 +1032,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacySection5Content =>
-      'Conformément au Règlement général sur la protection des données (RGPD), vous disposez des droits suivants : accès à vos données ; rectification des données inexactes ; suppression (« droit à l\'oubli ») ; limitation du traitement ; portabilité des données ; opposition au traitement ; retirer votre consentement. Pour exercer ces droits, contactez-nous à support@solma.com. Vous pouvez également introduire une réclamation auprès de l\'autorité de contrôle de votre pays.';
+      'Conformément au Règlement général sur la protection des données (RGPD), vous disposez des droits suivants : accès à vos données ; rectification des données inexactes ; suppression (« droit à l\'oubli ») ; limitation du traitement ; portabilité des données ; opposition au traitement ; retirer votre consentement. Pour exercer ces droits, contactez-nous à moustaphandiayedev221@gmail.com. Vous pouvez également introduire une réclamation auprès de l\'autorité de contrôle de votre pays.';
 
   @override
   String get privacySection6Title => '6. Sécurité';
 
   @override
   String get privacySection6Content =>
-      'Nous mettons en œuvre des mesures techniques et organisationnelles appropriées : chiffrement HTTPS pour toutes les communications ; authentification sécurisée ; paiements délégués à Stripe (PCI-DSS) ; stockage des données sensibles sur des infrastructures sécurisées. Aucun numéro de carte bancaire n\'est stocké sur nos serveurs.';
+      'Nous mettons en œuvre des mesures techniques et organisationnelles appropriées : chiffrement HTTPS pour toutes les communications ; authentification sécurisée ; stockage des données sensibles sur des infrastructures sécurisées. Les paiements s\'effectuent à la livraison (espèces ou carte à la réception).';
 
   @override
   String get privacySection7Title => '7. Stockage local et préférences';
@@ -1003,7 +1053,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacySection8Content =>
-      'Nous pouvons mettre à jour cette politique pour refléter des changements de nos pratiques ou de la réglementation. La date de dernière mise à jour est indiquée en tête de document. Pour toute question relative à vos données personnelles, contactez-nous : support@solma.com ou via le Centre d\'aide de l\'application.';
+      'Nous pouvons mettre à jour cette politique pour refléter des changements de nos pratiques ou de la réglementation. La date de dernière mise à jour est indiquée en tête de document. Pour toute question relative à vos données personnelles, contactez-nous : moustaphandiayedev221@gmail.com ou via le Centre d\'aide de l\'application.';
 
   @override
   String get sessionExpired => 'Session expirée';
@@ -1193,7 +1243,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noTrackingInfo => 'Aucune information de suivi disponible';
 
   @override
-  String get whyChooseSOLMA => 'Pourquoi choisir SOLMA ?';
+  String get whyChooseIMASITI => 'Pourquoi choisir IMASITI ?';
 
   @override
   String get dataProtection => 'Protection des données';
@@ -1205,7 +1255,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deliveryWorldwide => 'Livraison partout au monde';
 
   @override
-  String get searchHint => 'Nike, Jordan…';
+  String get qualityMaterialsLine1 => 'HAUTE';
+
+  @override
+  String get qualityMaterialsLine2 => 'QUALITÉ';
+
+  @override
+  String get qualityMaterialsLine3 => 'MATÉRIAUX';
+
+  @override
+  String get searchHint => 'Rechercher un produit…';
 
   @override
   String get noNewArrivals => 'Aucune publicité';
@@ -1246,10 +1305,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get imageUnavailable => 'Image indisponible';
 
   @override
-  String get notificationChannelName => 'Notifications SOLMA';
+  String get notificationChannelName => 'Notifications IMASITI';
 
   @override
-  String get notificationChannelDesc => 'Notifications de l\'application SOLMA';
+  String get notificationChannelDesc =>
+      'Notifications de l\'application IMASITI';
 
   @override
   String get orderConfirmed => 'Commande confirmée';

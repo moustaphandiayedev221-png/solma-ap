@@ -1,5 +1,55 @@
-/// Modèle produit (aligné sur la table Supabase products)
+/// Modèle produit (aligné sur la table Supabase products).
+/// Application en français uniquement (name_fr, description_fr).
 class ProductModel {
+  static String? _pickFr(Map<String, dynamic> j, String fallback, String frKey) {
+    if (j[frKey] != null && (j[frKey] as String).isNotEmpty) return j[frKey] as String;
+    final v = j[fallback];
+    return v != null ? v as String : null;
+  }
+
+  factory ProductModel.fromJson(Map<String, dynamic> json) {
+    final rawUrls = json['image_urls'];
+    final rawSizes = json['sizes'];
+    final rawColors = json['colors'];
+
+    final id = json['id'] as String?;
+    final slug = json['slug'] as String?;
+    final priceRaw = json['price'];
+    final name = _pickFr(json, 'name', 'name_fr') ?? json['name'] as String?;
+    if (id == null || name == null || slug == null || priceRaw == null) {
+      throw FormatException(
+        'ProductModel.fromJson: champs requis manquants (id, name, slug, price)',
+        json,
+      );
+    }
+
+    final description = _pickFr(json, 'description', 'description_fr') ??
+        json['description'] as String?;
+
+    return ProductModel(
+      id: id,
+      name: name,
+      slug: slug,
+      description: description,
+      price: (priceRaw as num).toDouble(),
+      compareAtPrice: json['compare_at_price'] != null
+          ? (json['compare_at_price'] as num).toDouble()
+          : null,
+      imageUrls: rawUrls is List
+          ? (rawUrls).map((e) => e.toString()).toList()
+          : [],
+      videoUrl: json['video_url'] as String?,
+      sizes: rawSizes is List
+          ? (rawSizes).map((e) => e.toString()).toList()
+          : [],
+      colors: _parseColors(rawColors),
+      stock: (json['stock'] as num?)?.toInt() ?? 0,
+      isFeatured: json['is_featured'] as bool? ?? false,
+      isNew: json['is_new'] as bool? ?? false,
+      section: json['section'] as String?,
+      categoryId: json['category_id'] as String?,
+    );
+  }
   const ProductModel({
     required this.id,
     required this.name,
@@ -35,50 +85,6 @@ class ProductModel {
   final String? categoryId;
 
   String? get firstImageUrl => imageUrls.isNotEmpty ? imageUrls.first : null;
-
-  // Supprimé formattedPrice, utilisation directe du prix (double)
-  // String get formattedPrice => '\$${price.toStringAsFixed(2)}';
-
-  factory ProductModel.fromJson(Map<String, dynamic> json) {
-    final rawUrls = json['image_urls'];
-    final rawSizes = json['sizes'];
-    final rawColors = json['colors'];
-
-    final id = json['id'] as String?;
-    final name = json['name'] as String?;
-    final slug = json['slug'] as String?;
-    final priceRaw = json['price'];
-    if (id == null || name == null || slug == null || priceRaw == null) {
-      throw FormatException(
-        'ProductModel.fromJson: champs requis manquants (id, name, slug, price)',
-        json,
-      );
-    }
-
-    return ProductModel(
-      id: id,
-      name: name,
-      slug: slug,
-      description: json['description'] as String?,
-      price: (priceRaw as num).toDouble(),
-      compareAtPrice: json['compare_at_price'] != null
-          ? (json['compare_at_price'] as num).toDouble()
-          : null,
-      imageUrls: rawUrls is List
-          ? (rawUrls).map((e) => e.toString()).toList()
-          : [],
-      videoUrl: json['video_url'] as String?,
-      sizes: rawSizes is List
-          ? (rawSizes).map((e) => e.toString()).toList()
-          : [],
-      colors: _parseColors(rawColors),
-      stock: (json['stock'] as num?)?.toInt() ?? 0,
-      isFeatured: json['is_featured'] as bool? ?? false,
-      isNew: json['is_new'] as bool? ?? false,
-      section: json['section'] as String?,
-      categoryId: json['category_id'] as String?,
-    );
-  }
 
   /// Parse JSON en renvoyant null si les champs requis sont absents.
   static ProductModel? tryFromJson(Map<String, dynamic>? json) {

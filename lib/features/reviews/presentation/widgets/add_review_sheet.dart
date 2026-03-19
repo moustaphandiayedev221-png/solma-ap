@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/utils/user_friendly_error.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../gen_l10n/app_localizations.dart';
@@ -142,7 +143,7 @@ class _AddReviewSheetState extends ConsumerState<AddReviewSheet> {
       setState(() => _isLoading = false);
       AppToast.show(
         context,
-        message: AppLocalizations.of(context)?.errorGeneric ?? 'Une erreur est survenue',
+        message: userFriendlyErrorMessage(context, e),
         isError: true,
       );
     }

@@ -4,7 +4,7 @@ import '../../../../core/responsive/responsive_module.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../gen_l10n/app_localizations.dart';
 
-/// Bande noire divisée en deux : gauche "Pourquoi choisir SOLMA?" avec icône,
+/// Bande adaptée au thème : gauche "Pourquoi choisir IMASITI?" avec icône,
 /// droite texte défilant verticalement (Protection des données, Paiement sécurisé, ...).
 class WhyChooseColwaysBand extends StatefulWidget {
   const WhyChooseColwaysBand({super.key});
@@ -80,25 +80,19 @@ class _WhyChooseColwaysBandState extends State<WhyChooseColwaysBand>
           builder: (context) {
             final theme = Theme.of(context);
             final isDark = theme.brightness == Brightness.dark;
-            final colors = isDark
-                ? [
-                    const Color(0xFFFFFFFF),
-                    const Color(0xFFF5F5F5),
-                    const Color(0xFFFFFFFF),
-                  ]
-                : [
-                    const Color(0xFF000000),
-                    const Color(0xFF0A0A0A),
-                    const Color(0xFF000000),
-                  ];
+            final surface = isDark
+                ? theme.colorScheme.surfaceContainerHighest
+                : const Color(0xFF0A0A0A);
+            final onSurface = isDark
+                ? theme.colorScheme.onSurface
+                : Colors.white;
+            final onSurfaceVariant = isDark
+                ? theme.colorScheme.onSurfaceVariant
+                : Colors.white70;
             return Container(
               height: bandHeight,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: colors,
-                ),
+                color: surface,
                 borderRadius: BorderRadius.circular(radius),
               ),
               child: ClipRRect(
@@ -112,7 +106,8 @@ class _WhyChooseColwaysBandState extends State<WhyChooseColwaysBand>
                   rightFontSize: rightFontSize,
                   itemHeight: itemHeight,
                   scrollController: _scrollController,
-                  isDark: isDark,
+                  onSurface: onSurface,
+                  onSurfaceVariant: onSurfaceVariant,
                 ),
               ),
             );
@@ -133,7 +128,8 @@ class _BandContent extends StatelessWidget {
     required this.rightFontSize,
     required this.itemHeight,
     required this.scrollController,
-    required this.isDark,
+    required this.onSurface,
+    required this.onSurfaceVariant,
   });
 
   final double bandHeight;
@@ -144,7 +140,8 @@ class _BandContent extends StatelessWidget {
   final double rightFontSize;
   final double itemHeight;
   final ScrollController scrollController;
-  final bool isDark;
+  final Color onSurface;
+  final Color onSurfaceVariant;
 
   @override
   Widget build(BuildContext context) {
@@ -162,7 +159,7 @@ class _BandContent extends StatelessWidget {
                         gradient: LinearGradient(
                           colors: [
                             Colors.transparent,
-                            Colors.white.withValues(alpha: 0.06),
+                            onSurface.withValues(alpha: 0.08),
                             Colors.transparent,
                           ],
                         ),
@@ -171,7 +168,7 @@ class _BandContent extends StatelessWidget {
           ),
           Row(
             children: [
-                      // Partie 1 : Pourquoi choisir SOLMA?
+                      // Partie 1 : Pourquoi choisir IMASITI?
                       Expanded(
                         flex: 5,
                         child: Padding(
@@ -180,7 +177,7 @@ class _BandContent extends StatelessWidget {
                                   children: [
                                     Icon(
                                       Icons.verified_user_outlined,
-                                      color: isDark ? Colors.black87 : Colors.white.withValues(alpha: 0.98),
+                                      color: onSurface,
                                       size: r.isCompactSmall ? 12 : 14,
                                     ),
                                     const SizedBox(width: 6),
@@ -189,9 +186,9 @@ class _BandContent extends StatelessWidget {
                                         fit: BoxFit.scaleDown,
                                         alignment: Alignment.centerLeft,
                                         child: Text(
-                                          l10n.whyChooseSOLMA,
+                                          l10n.whyChooseIMASITI,
                                           style: TextStyle(
-                                            color: isDark ? Colors.black : Colors.white.withValues(alpha: 0.98),
+                                            color: onSurface,
                                             fontSize: leftFontSize,
                                             fontWeight: FontWeight.w600,
                                             letterSpacing: 0.2,
@@ -217,9 +214,9 @@ class _BandContent extends StatelessWidget {
                                     end: Alignment.bottomCenter,
                                     colors: [
                                       Colors.transparent,
-                                      (isDark ? Colors.black : Colors.white).withValues(alpha: 0.2),
-                                      (isDark ? Colors.black : Colors.white).withValues(alpha: 0.35),
-                                      (isDark ? Colors.black : Colors.white).withValues(alpha: 0.2),
+                                      onSurface.withValues(alpha: 0.2),
+                                      onSurface.withValues(alpha: 0.35),
+                                      onSurface.withValues(alpha: 0.2),
                                       Colors.transparent,
                                     ],
                                   ),
@@ -247,7 +244,7 @@ class _BandContent extends StatelessWidget {
                                                 fontSize: rightFontSize,
                                                 height: itemHeight,
                                                 iconSize: r.isCompactSmall ? 14 : 16,
-                                                isDark: isDark,
+                                                textColor: onSurfaceVariant,
                                               ),
                                             ),
                                             ...items.map(
@@ -258,7 +255,7 @@ class _BandContent extends StatelessWidget {
                                                 fontSize: rightFontSize,
                                                 height: itemHeight,
                                                 iconSize: r.isCompactSmall ? 14 : 16,
-                                                isDark: isDark,
+                                                textColor: onSurfaceVariant,
                                               ),
                                             ),
                                           ],
@@ -268,7 +265,7 @@ class _BandContent extends StatelessWidget {
                                         padding: const EdgeInsets.only(right: 6),
                                         child: Icon(
                                           Icons.chevron_right_rounded,
-                                          color: isDark ? Colors.black54 : Colors.white.withValues(alpha: 0.5),
+                                          color: onSurfaceVariant,
                                           size: 18,
                                         ),
                                       ),
@@ -292,7 +289,7 @@ class _ScrollingItem extends StatelessWidget {
     required this.fontSize,
     required this.height,
     required this.iconSize,
-    required this.isDark,
+    required this.textColor,
   });
 
   final IconData icon;
@@ -301,7 +298,7 @@ class _ScrollingItem extends StatelessWidget {
   final double fontSize;
   final double height;
   final double iconSize;
-  final bool isDark;
+  final Color textColor;
 
   @override
   Widget build(BuildContext context) {
@@ -322,7 +319,7 @@ class _ScrollingItem extends StatelessWidget {
               child: Text(
                 text,
                 style: TextStyle(
-                  color: isDark ? Colors.black87 : Colors.white.withValues(alpha: 0.95),
+                  color: textColor,
                   fontSize: fontSize,
                   fontWeight: FontWeight.w500,
                   letterSpacing: 0.2,

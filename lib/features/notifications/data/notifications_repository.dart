@@ -14,15 +14,23 @@ class NotificationsRepository {
   static const String _readsTable = 'notification_reads';
   final Map<String, RealtimeChannel> _channels = {};
 
-  /// Notifications visibles par l'utilisateur (broadcast + ciblées), avec statut lu
-  Future<List<NotificationModel>> getMyNotifications(String userId) async {
-    final res = await _client
+  /// Notifications visibles par l'utilisateur (broadcast + ciblées), avec statut lu.
+  /// Ne renvoie que les notifications créées après [accountCreatedAt] si fourni.
+  Future<List<NotificationModel>> getMyNotifications(
+    String userId, {
+    DateTime? accountCreatedAt,
+  }) async {
+    var query = _client
         .from(_table)
         .select('''
           *,
           notification_reads!left(read_at)
         ''')
-        .or('target_type.eq.all,target_user_id.eq.$userId')
+        .or('target_type.eq.all,target_user_id.eq.$userId');
+    if (accountCreatedAt != null) {
+      query = query.gte('created_at', accountCreatedAt.toUtc().toIso8601String());
+    }
+    final res = await query
         .order('created_at', ascending: false)
         .limit(100);
 
@@ -53,12 +61,20 @@ class NotificationsRepository {
     return list;
   }
 
-  /// Version simple sans join : on récupère les notifications puis les reads
-  Future<List<NotificationModel>> getMyNotificationsSimple(String userId) async {
-    final res = await _client
+  /// Version simple sans join : on récupère les notifications puis les reads.
+  /// Ne renvoie que les notifications créées après [accountCreatedAt] si fourni.
+  Future<List<NotificationModel>> getMyNotificationsSimple(
+    String userId, {
+    DateTime? accountCreatedAt,
+  }) async {
+    var query = _client
         .from(_table)
         .select()
-        .or('target_type.eq.all,target_user_id.eq.$userId')
+        .or('target_type.eq.all,target_user_id.eq.$userId');
+    if (accountCreatedAt != null) {
+      query = query.gte('created_at', accountCreatedAt.toUtc().toIso8601String());
+    }
+    final res = await query
         .order('created_at', ascending: false)
         .limit(100);
 
@@ -208,7 +224,6 @@ class NotificationsRepository {
           targetType: targetType ?? 'all',
           targetUserId: targetUserId,
           createdAt: DateTime.parse(newRecord['created_at'] as String),
-          readAt: null,
           deepLink: newRecord['deep_link'] as String? ?? dataMap['deep_link'] as String?,
           imageUrl: newRecord['image_url'] as String? ?? dataMap['image_url'] as String?,
           category: newRecord['category'] as String? ?? dataMap['category'] as String?,

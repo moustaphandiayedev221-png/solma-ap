@@ -78,7 +78,7 @@ class ProductRepository {
 
   /// Produits nouveaux (is_new = true).
   Future<List<ProductModel>> getNewProducts({
-    int limit = 50,
+    int limit = 200,
   }) async {
     final res = await _client
         .from(_table)
@@ -207,7 +207,7 @@ class ProductRepository {
 
   /// Recherche par nom : recherche partielle insensible à la casse.
   /// Sanitize les caractères spéciaux SQL LIKE (%, _).
-  Future<List<ProductModel>> searchProducts(String query, {int limit = 30}) async {
+  Future<List<ProductModel>> searchProducts(String query, {int limit = 100}) async {
     final q = sanitizeLikeQuery(query.trim());
     if (q.isEmpty) return [];
     final res = await _client
@@ -273,9 +273,10 @@ class ProductRepository {
   }
 
   /// Ancien getter sans pagination (rétro-compatibilité).
+  /// Limit par défaut 500 pour afficher tous les produits d'une catégorie.
   Future<List<ProductModel>> getProducts({
     String? categorySlug,
-    int limit = 50,
+    int limit = 500,
     int offset = 0,
   }) async {
     final result = await getProductsPaginated(

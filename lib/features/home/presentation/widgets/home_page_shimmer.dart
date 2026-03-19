@@ -24,7 +24,6 @@ class HomePageShimmer extends StatelessWidget {
     return Shimmer.fromColors(
       baseColor: baseColor,
       highlightColor: highlightColor,
-      period: const Duration(milliseconds: 1500),
       child: CustomScrollView(
         slivers: [
           // Header
@@ -69,7 +68,7 @@ class HomePageShimmer extends StatelessWidget {
             ),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: 6)),
-          // Bande noire "Pourquoi choisir SOLMA"
+          // Bande noire "Pourquoi choisir IMASITI"
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: r.horizontalPadding),

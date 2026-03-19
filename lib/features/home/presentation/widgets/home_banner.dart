@@ -97,7 +97,6 @@ class _HomeBannerState extends State<HomeBanner>
             controller: _page,
             onPageChanged: _onChanged,
             itemCount: list.length,
-            padEnds: true,
             physics: const BouncingScrollPhysics(),
             itemBuilder: (_, i) => Padding(
               padding: const EdgeInsets.only(top: 4, bottom: 12),
@@ -403,7 +402,7 @@ class _SlideState extends State<_Slide> with TickerProviderStateMixin {
       return url;
     }
     if (url != null && url.isNotEmpty) {
-      var path = url.startsWith('/') ? url : '/$url';
+      final path = url.startsWith('/') ? url : '/$url';
       // /products?category=men -> /products/category/men (évite "Page non trouvée")
       final uri = Uri.tryParse(path);
       if (uri != null && uri.path == '/products') {
@@ -561,6 +560,8 @@ class _SlideState extends State<_Slide> with TickerProviderStateMixin {
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
+                                  if (accentPre.isNotEmpty && accentValue.isNotEmpty)
+                                    const TextSpan(text: ' '),
                                   TextSpan(
                                     text: accentValue,
                                     style: TextStyle(
@@ -774,18 +775,19 @@ class _SlideState extends State<_Slide> with TickerProviderStateMixin {
                         ),
                       ),
 
-                      // Bottom quality labels
+                      // Bottom quality labels (localisés)
                       Positioned(
                         bottom: 10,
                         right: 8,
                         child: FadeTransition(
                           opacity: _decoFade,
-                          child: const Column(
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              _QualityLabel('HIGH'),
-                              _QualityLabel('QUALITY'),
-                              _QualityLabel('MATERIALS'),
+                              _QualityLabel(l10n.qualityMaterialsLine1),
+                              _QualityLabel(l10n.qualityMaterialsLine2),
+                              _QualityLabel(l10n.qualityMaterialsLine3),
                             ],
                           ),
                         ),

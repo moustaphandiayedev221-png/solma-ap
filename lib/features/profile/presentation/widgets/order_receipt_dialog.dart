@@ -94,8 +94,11 @@ class OrderReceiptDialog extends ConsumerWidget {
           statusLabel: _statusLabel,
           statusColor: _statusColor,
           onViewDetails: () {
+            final router = GoRouter.of(context);
             Navigator.of(context).pop();
-            context.push('${AppRoutes.orderDetail}/$orderId');
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              router.push('${AppRoutes.orderDetail}/$orderId');
+            });
           },
         ),
         loading: () => _ReceiptSkeleton(theme: theme, loadingText: l10n.loading),
@@ -107,8 +110,11 @@ class OrderReceiptDialog extends ConsumerWidget {
           statusLabel: _statusLabel,
           statusColor: _statusColor,
           onViewDetails: () {
+            final router = GoRouter.of(context);
             Navigator.of(context).pop();
-            context.push('${AppRoutes.orderDetail}/$orderId');
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              router.push('${AppRoutes.orderDetail}/$orderId');
+            });
           },
         ),
       ),
@@ -174,7 +180,7 @@ class _ReceiptContent extends ConsumerWidget {
             child: Column(
               children: [
                 Text(
-                  'COLWAYS',
+                  'IMASITI',
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     letterSpacing: 4,

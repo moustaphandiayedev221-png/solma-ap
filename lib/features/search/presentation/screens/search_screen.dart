@@ -142,7 +142,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         },
         loading: () => const KeyedSubtree(
           key: ValueKey('search_loading'),
-          child: ProductGridShimmer(itemCount: 6),
+          child: ProductGridShimmer(),
         ),
         error: (err, _) => ErrorRetryWidget(
           error: err,
@@ -181,7 +181,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       onTap: () => context.pushProductDetail(
         product.id,
         imageUrl: product.firstImageUrl,
-        heroSource: 'card',
         heroTagSuffix: heroTagSuffix,
       ),
       onAddCart: () => ref.read(cartProvider.notifier).addItem(product.id),

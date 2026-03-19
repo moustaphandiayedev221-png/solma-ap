@@ -23,7 +23,9 @@ class OrderDetailRouteScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
     if (user == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => context.go(AppRoutes.main));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) context.go(AppRoutes.main);
+      });
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 

@@ -19,13 +19,14 @@ import '../../../profile/presentation/providers/profile_provider.dart';
 import '../../../../core/config/support_config.dart';
 import '../../../../core/providers/currency_provider.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/user_friendly_error.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../data/order_repository.dart';
 import '../providers/order_provider.dart';
 import '../../../profile/data/address_model.dart';
 import '../../../profile/presentation/providers/address_provider.dart';
 import '../../../notifications/presentation/providers/notifications_provider.dart';
-import '../../data/delivery_zone_repository.dart';
+import '../../../../core/config/checkout_config.dart';
 import '../providers/delivery_provider.dart';
 import '../../../promo/presentation/providers/promo_provider.dart';
 
@@ -46,7 +47,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Future<void> _placeOrder() async {
     final l10n = AppLocalizations.of(context)!;
     final user = ref.read(currentUserProvider);
-    if (user == null) return;
+    if (user == null) {
+      // Si la session expire entre-temps, on empêche la commande sans compte.
+      if (!mounted) return;
+      context.push(AppRoutes.login);
+      return;
+    }
     final cartNotifier = ref.read(cartProvider.notifier);
     final itemsAsync = ref.read(cartItemsWithProductsProvider);
     final items = itemsAsync.valueOrNull ?? [];
@@ -76,6 +82,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               name: e.product.name,
               price: e.product.price,
               quantity: e.quantity,
+              size: e.size.isNotEmpty ? e.size : null,
+              color: e.color.isNotEmpty ? e.color : null,
             ),
           )
           .toList();
@@ -113,7 +121,6 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       if (!mounted) return;
       ref.read(suppressOrderConfirmationBannerProvider.notifier).state = true;
       try {
-        final locale = Localizations.localeOf(context);
         await ref
             .read(notificationsRepositoryProvider)
             .notifyOrderPlaced(
@@ -121,7 +128,6 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               orderId: orderId,
               total: total.toDouble(),
               itemsCount: orderItems.length,
-              languageCode: locale.languageCode,
             );
       } catch (e, st) {
         AppLogger.warn(
@@ -187,8 +193,19 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final uri = Uri.parse(
       'https://wa.me/${SupportConfig.whatsAppNumber}?text=${Uri.encodeComponent(message)}',
     );
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    try {
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else if (mounted) {
+        AppToast.show(context, message: l10n.errorGeneric, isError: true);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      AppToast.show(
+        context,
+        message: userFriendlyErrorMessage(context, e),
+        isError: true,
+      );
     }
   }
 
@@ -202,9 +219,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     double total,
   ) {
     final buffer = StringBuffer();
-    buffer.writeln('*SOLMA*');
+    buffer.writeln('*IMASITI*');
     buffer.writeln(l10n.orderRecapSubtitle);
-    buffer.writeln('');
+    buffer.writeln();
     buffer.writeln('📍 *${l10n.shippingAddress}*');
     if (defaultAddr != null) {
       buffer.writeln('${defaultAddr.fullName}');
@@ -219,22 +236,22 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     } else {
       buffer.writeln(l10n.noAddresses);
     }
-    buffer.writeln('');
+    buffer.writeln();
     buffer.writeln('💳 *${l10n.payment}*');
     buffer.writeln(l10n.paymentOnDelivery);
     buffer.writeln(l10n.paymentOnDeliveryDescription);
-    buffer.writeln('');
+    buffer.writeln();
     buffer.writeln('📦 *${l10n.orderItems}*');
     for (final line in items) {
       buffer.writeln('*${line.product.name}*');
       final details = <String>[];
-      if (line.size.isNotEmpty) details.add('${l10n.size(line.size)}');
-      if (line.color.isNotEmpty) details.add('${l10n.colour}: ${line.color}');
+      if (line.size.isNotEmpty) details.add(l10n.size(line.size));
+      if (line.color.isNotEmpty) details.add('${l10n.colour}: $line.color');
       if (details.isNotEmpty) buffer.writeln(details.join(' • '));
       buffer.writeln(
         '${l10n.quantity(line.quantity)} × ${formatter.format(line.product.price)} = ${formatter.format(line.lineTotal)}',
       );
-      buffer.writeln('');
+      buffer.writeln();
     }
     buffer.writeln('${l10n.subtotal}: ${formatter.format(subtotal)}');
     buffer.writeln('${l10n.shipping}: ${formatter.format(shipping)}');
@@ -248,6 +265,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final itemsAsync = ref.watch(cartItemsWithProductsProvider);
 
     return Scaffold(
+      extendBody: true,
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.chevron_left),
@@ -264,19 +282,19 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           return Consumer(
             builder: (context, ref, _) {
               final shippingAsync = ref.watch(shippingAmountProvider);
-              final shipping = shippingAsync.valueOrNull ?? defaultShippingAmount;
-              final isEmpty = items.isEmpty;
-              final bottomBarHeight =
-                  _bottomBarButtonHeight +
+              final shipping = shippingAsync.valueOrNull ?? CheckoutConfig.defaultShippingAmount;
+              final bottomBarHeight = _bottomBarButtonHeight +
                   _bottomBarVerticalPadding * 2 +
                   MediaQuery.of(context).padding.bottom;
 
-              return Stack(
-            key: const ValueKey('checkout_stack'),
-            children: [
-              SingleChildScrollView(
+              return SingleChildScrollView(
                 key: const ValueKey('checkout_scroll'),
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+                padding: EdgeInsets.fromLTRB(
+                  24,
+                  24,
+                  24,
+                  24 + bottomBarHeight,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -304,25 +322,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         );
                       },
                     ),
-                    SizedBox(height: bottomBarHeight + 24),
+                    const SizedBox(height: 24),
                   ],
                 ),
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: _CheckoutBottomBar(
-                  onPay: _placeOrder,
-                  onWhatsApp: () =>
-                    _openWhatsAppOrder(items, subtotal, shipping),
-                  isLoading: _isLoading,
-                  isEmpty: isEmpty,
-                  whatsAppTooltip: l10n.orderViaWhatsApp,
-                ),
-              ),
-            ],
-          );
+              );
             },
           );
         },
@@ -332,6 +335,31 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           onRetry: () => ref.invalidate(cartItemsWithProductsProvider),
           compact: true,
         ),
+      ),
+      bottomNavigationBar: itemsAsync.whenOrNull(
+        data: (items) {
+          final subtotal = items.fold<double>(
+            0,
+            (sum, line) => sum + line.lineTotal,
+          );
+          return Consumer(
+            builder: (context, ref, _) {
+              final shippingAsync = ref.watch(shippingAmountProvider);
+              final shipping = shippingAsync.valueOrNull ?? CheckoutConfig.defaultShippingAmount;
+              final isEmpty = items.isEmpty;
+              return Material(
+                type: MaterialType.transparency,
+                child: _CheckoutBottomBar(
+                onPay: _placeOrder,
+                onWhatsApp: () => _openWhatsAppOrder(items, subtotal, shipping),
+                isLoading: _isLoading,
+                isEmpty: isEmpty,
+                whatsAppTooltip: l10n.orderViaWhatsApp,
+              ),
+              );
+            },
+          );
+        },
       ),
     );
   }
@@ -469,7 +497,7 @@ class _CheckoutUnifiedReceipt extends StatelessWidget {
               child: Column(
                 children: [
                   Text(
-                    'SOLMA',
+                    'IMASITI',
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                       letterSpacing: 4,
@@ -497,7 +525,6 @@ class _CheckoutUnifiedReceipt extends StatelessWidget {
                 // Section Adresse : titre + lien vert (changer/créer)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     _SectionLabel(theme: theme, label: l10n.shippingAddress),
                     InkWell(

@@ -32,7 +32,7 @@ class _ProductImageZoomSheet extends StatelessWidget {
           PhotoView(
             imageProvider: CachedNetworkImageProvider(imageUrl),
             minScale: PhotoViewComputedScale.contained,
-            maxScale: PhotoViewComputedScale.covered * 2.5,
+            maxScale: PhotoViewComputedScale.covered * 6,
             backgroundDecoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
             ),

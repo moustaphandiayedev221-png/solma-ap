@@ -1,4 +1,4 @@
-# Analyse complète du code — SOLMA
+# Analyse complète du code — IMASITI
 
 **Projet :** Application e-commerce Flutter de chaussures premium
 **Stack :** Flutter 3.10+ · Riverpod · Supabase · Stripe · Firebase (FCM)

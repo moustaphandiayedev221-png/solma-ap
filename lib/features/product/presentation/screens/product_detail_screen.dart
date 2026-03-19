@@ -145,7 +145,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       return;
     }
 
-    final size = selectedSizeIndex >= 0 ? sizes[selectedSizeIndex] : '';
+    final size = hasProductSizes &&
+            selectedSizeIndex >= 0 &&
+            selectedSizeIndex < sizes.length
+        ? sizes[selectedSizeIndex]
+        : '';
     final color = selectedColorIndex >= 0 && selectedColorIndex < colors.length
         ? colors[selectedColorIndex].name
         : '';
@@ -193,15 +197,27 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final hasVideo =
         product.videoUrl != null && product.videoUrl!.trim().isNotEmpty;
     final itemCount = imageUrls.length + (hasVideo ? 1 : 0);
+    final colorsWithImagesList = product.colors
+        .asMap()
+        .entries
+        .where((e) => e.value.imageUrls.isNotEmpty)
+        .toList();
+    final useColorModeForIndicators =
+        product.colors.isNotEmpty && colorsWithImagesList.isNotEmpty;
+    final indicatorCount = useColorModeForIndicators
+        ? colorsWithImagesList.length
+        : itemCount;
+    final indicatorIndex = useColorModeForIndicators
+        ? colorsWithImagesList.indexWhere((e) => e.key == selectedColorIndex)
+            .clamp(0, colorsWithImagesList.length - 1)
+        : _selectedImageIndex;
     final quantity = ref.watch(_quantityProvider);
     final selectedSizeIndex = ref.watch(_selectedSizeIndexProvider);
     final selectedTabIndex = ref.watch(_selectedTabIndexProvider);
     final colors = product.colors.isNotEmpty
         ? product.colors
         : <ProductColor>[];
-    final sizes = product.sizes.isNotEmpty
-        ? product.sizes
-        : ProductDetailConstants.defaultSizes;
+    final sizes = product.sizes;
     final hasProductSizes = product.sizes.isNotEmpty;
     final hasProductColors = product.colors.isNotEmpty;
 
@@ -210,9 +226,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       _lastProductId = widget.productId;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ref.read(_selectedSizeIndexProvider.notifier).state =
-            hasProductSizes ? -1 : 0;
+            hasProductSizes ? 0 : -1;
         ref.read(_selectedColorIndexProvider.notifier).state =
-            hasProductColors ? -1 : 0;
+            hasProductColors ? 0 : -1;
       });
     }
 
@@ -243,19 +259,30 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         const SizedBox(height: 12),
                         _FadeInContent(
                           child: ProductDetailThumbnails(
-                          imageUrls: imageUrls,
-                          videoUrl: product.videoUrl,
-                          selectedIndex: _selectedImageIndex,
-                          onTap: (i) {
-                            setState(() => _selectedImageIndex = i);
-                            _pageController.animateToPage(
-                              i,
-                              duration: const Duration(milliseconds: 300),
-                              curve: Curves.easeInOut,
-                            );
-                          },
+                            imageUrls: imageUrls,
+                            videoUrl: product.videoUrl,
+                            selectedIndex: _selectedImageIndex,
+                            onTap: (i) {
+                              setState(() => _selectedImageIndex = i);
+                              _pageController.animateToPage(
+                                i,
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOut,
+                              );
+                            },
+                            colors: hasProductColors ? colors : null,
+                            selectedColorIndex: selectedColorIndex,
+                            onColorSelected: hasProductColors
+                                ? (i) {
+                                    ref
+                                        .read(_selectedColorIndexProvider.notifier)
+                                        .state = i;
+                                    _pageController.jumpToPage(0);
+                                    setState(() => _selectedImageIndex = 0);
+                                  }
+                                : null,
+                          ),
                         ),
-                      ),
                       ],
                     ),
                     if (colors.isNotEmpty)
@@ -276,17 +303,28 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       right: 12,
                       top: 80,
                       child: ProductDetailCarouselIndicators(
-                          itemCount: itemCount,
-                          currentIndex: _selectedImageIndex,
-                          onTap: (i) {
+                        itemCount: indicatorCount,
+                        currentIndex: indicatorIndex,
+                        onTap: (i) {
+                          if (useColorModeForIndicators &&
+                              i >= 0 &&
+                              i < colorsWithImagesList.length) {
+                            final colorIndex = colorsWithImagesList[i].key;
+                            ref
+                                .read(_selectedColorIndexProvider.notifier)
+                                .state = colorIndex;
+                            _pageController.jumpToPage(0);
+                            setState(() => _selectedImageIndex = 0);
+                          } else if (!useColorModeForIndicators) {
                             setState(() => _selectedImageIndex = i);
                             _pageController.animateToPage(
                               i,
                               duration: const Duration(milliseconds: 300),
                               curve: Curves.easeInOut,
                             );
-                          },
-                        ),
+                          }
+                        },
+                      ),
                     ),
                   ],
                 ),
@@ -301,15 +339,17 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       ref.read(_quantityProvider.notifier).state = q,
                 ),
                 ),
-                const SizedBox(height: 20),
-                _FadeInContent(
-                  child: ProductDetailSizeSection(
-                  product: product,
-                  selectedIndex: selectedSizeIndex,
-                  onSizeSelected: (i) =>
-                      ref.read(_selectedSizeIndexProvider.notifier).state = i,
-                ),
-                ),
+                if (hasProductSizes) ...[
+                  const SizedBox(height: 20),
+                  _FadeInContent(
+                    child: ProductDetailSizeSection(
+                      product: product,
+                      selectedIndex: selectedSizeIndex,
+                      onSizeSelected: (i) =>
+                          ref.read(_selectedSizeIndexProvider.notifier).state = i,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 24),
                 _FadeInContent(
                   child: ProductDetailTabs(

@@ -70,7 +70,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       context: ctx,
       builder: (dialogCtx) => AlertDialog(
         title: Text(l10n.myCart),
-        content: Text('${l10n.clear} le panier ?'),
+        content: Text(l10n.confirmClearCart),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogCtx).pop(),

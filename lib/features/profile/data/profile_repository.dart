@@ -4,6 +4,18 @@ import '../../../../core/providers/supabase_provider.dart';
 
 /// Profil utilisateur (table public.profiles).
 class ProfileModel {
+
+  factory ProfileModel.fromJson(Map<String, dynamic> json) {
+    final dob = json['date_of_birth'];
+    return ProfileModel(
+      id: json['id'] as String,
+      email: json['email'] as String?,
+      fullName: json['full_name'] as String?,
+      avatarUrl: json['avatar_url'] as String?,
+      phone: json['phone'] as String?,
+      dateOfBirth: dob != null ? DateTime.tryParse(dob as String) : null,
+    );
+  }
   const ProfileModel({
     required this.id,
     this.email,
@@ -19,18 +31,6 @@ class ProfileModel {
   final String? avatarUrl;
   final String? phone;
   final DateTime? dateOfBirth;
-
-  factory ProfileModel.fromJson(Map<String, dynamic> json) {
-    final dob = json['date_of_birth'];
-    return ProfileModel(
-      id: json['id'] as String,
-      email: json['email'] as String?,
-      fullName: json['full_name'] as String?,
-      avatarUrl: json['avatar_url'] as String?,
-      phone: json['phone'] as String?,
-      dateOfBirth: dob != null ? DateTime.tryParse(dob as String) : null,
-    );
-  }
 }
 
 class ProfileRepository {

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
-import '../../../../core/providers/locale_provider.dart';
 import '../../../../core/providers/theme_mode_provider.dart';
 import 'package:colways/core/config/currency_config.dart';
 import '../../../../core/providers/currency_provider.dart';
@@ -14,6 +13,7 @@ import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/widgets/soft_card.dart';
 import '../../../../gen_l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../main_navigation/providers/main_nav_index_provider.dart';
 import '../../../notifications/data/fcm_token_repository.dart';
 import '../providers/profile_provider.dart';
 import '../providers/address_provider.dart';
@@ -31,15 +31,60 @@ class ProfileScreen extends ConsumerWidget {
     final profileAsync = ref.watch(profileProvider);
     final addressesAsync = ref.watch(userAddressesProvider);
     final statsAsync = ref.watch(profileStatsProvider);
-    final selectedLocale = ref.watch(localeProvider);
-    final locale = selectedLocale ?? Localizations.localeOf(context);
     final themeMode = ref.watch(themeModeProvider);
 
     if (user == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) context.go(AppRoutes.login);
-      });
-      return const Scaffold(body: SizedBox.shrink());
+      // Compte requis : ne pas afficher les réglages utilisateur sans session.
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.profile),
+          centerTitle: true,
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    LucideIcons.shield,
+                    size: 56,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Connexion requise pour accéder à votre compte',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Connectez-vous pour gérer vos adresses, commandes et préférences.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton.icon(
+                    onPressed: () {
+                      ref.read(mainNavIndexProvider.notifier).state = 4;
+                      context.push(AppRoutes.login);
+                    },
+                    icon: const Icon(Icons.login),
+                    label: Text(l10n.signIn),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
     }
 
     final displayName =
@@ -269,20 +314,6 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                     _divider(theme),
                     _ProfileListTile(
-                      icon: LucideIcons.languages,
-                      title: l10n.language,
-                      trailing: Text(
-                        locale.languageCode == 'fr'
-                            ? l10n.languageFrench
-                            : l10n.languageEnglish,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      onTap: () => _showLanguageSelector(context, ref),
-                    ),
-                    _divider(theme),
-                    _ProfileListTile(
                       icon: LucideIcons.coins,
                       title: l10n.currency,
                       trailing: Builder(
@@ -357,7 +388,11 @@ class ProfileScreen extends ConsumerWidget {
                     await FcmTokenRepository().removeToken(userId);
                   }
                   await ref.read(authRepositoryProvider).signOut();
-                  if (context.mounted) context.go(AppRoutes.login);
+                  if (context.mounted) {
+                    // Revenir sur Home après une déconnexion manuelle
+                    ref.read(mainNavIndexProvider.notifier).state = 0;
+                    context.go(AppRoutes.main);
+                  }
                 },
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -611,7 +646,6 @@ class _CurrencyDialogContentState extends ConsumerState<_CurrencyDialogContent> 
       child: Material(
         borderRadius: BorderRadius.circular(24),
         color: theme.colorScheme.surface,
-        elevation: 0,
         child: Container(
           constraints: BoxConstraints(
             maxHeight: MediaQuery.of(context).size.height * 0.7,
@@ -852,118 +886,6 @@ class _CurrencyDialogContentState extends ConsumerState<_CurrencyDialogContent> 
         ),
       ),
     ),
-    );
-  }
-}
-
-void _showLanguageSelector(BuildContext context, WidgetRef ref) {
-  final l10n = AppLocalizations.of(context)!;
-  final theme = Theme.of(context);
-  final currentLocale = ref.read(localeProvider) ?? Localizations.localeOf(context);
-
-  showModalBottomSheet(
-    context: context,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
-    builder: (ctx) {
-      return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                l10n.selectLanguage,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 16),
-              _LanguageOption(
-                label: l10n.languageFrench,
-                isSelected: currentLocale.languageCode == 'fr',
-                onTap: () {
-                  ref.read(localeProvider.notifier).setLocale(const Locale('fr'));
-                  Navigator.of(ctx).pop();
-                },
-                theme: theme,
-              ),
-              const SizedBox(height: 8),
-              _LanguageOption(
-                label: l10n.languageEnglish,
-                isSelected: currentLocale.languageCode == 'en',
-                onTap: () {
-                  ref.read(localeProvider.notifier).setLocale(const Locale('en'));
-                  Navigator.of(ctx).pop();
-                },
-                theme: theme,
-              ),
-            ],
-          ),
-        ),
-      );
-    },
-  );
-}
-
-class _LanguageOption extends StatelessWidget {
-  const _LanguageOption({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-    required this.theme,
-  });
-
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-  final ThemeData theme;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? theme.colorScheme.primaryContainer
-              : theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                ),
-              ),
-            ),
-            if (isSelected)
-              Icon(
-                LucideIcons.check,
-                size: 20,
-                color: theme.colorScheme.primary,
-              ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../gen_l10n/app_localizations.dart';
+import '../../../main_navigation/providers/main_nav_index_provider.dart';
 import '../../../cart/presentation/providers/cart_provider.dart';
 import '../../../favorites/presentation/providers/favorites_provider.dart';
 import '../../data/session_manager.dart';
@@ -22,17 +23,24 @@ class SessionExpirationListener extends ConsumerStatefulWidget {
 
 class _SessionExpirationListenerState
     extends ConsumerState<SessionExpirationListener> {
-  late final SessionManager _sessionManager;
+  SessionManager? _sessionManager;
   StreamSubscription<SessionEvent>? _sub;
   bool _dialogShown = false;
 
   @override
   void initState() {
     super.initState();
-    _sessionManager = SessionManager();
-    _sessionManager.startListening();
-
-    _sub = _sessionManager.sessionEvents.listen(_handleSessionEvent);
+    try {
+      _sessionManager = SessionManager();
+      _sessionManager!.startListening();
+      _sub = _sessionManager!.sessionEvents.listen(_handleSessionEvent);
+    } catch (e, st) {
+      // Pendant les tests ou si Supabase n'est pas initialisé (entrypoint différent),
+      // l'accès à `Supabase.instance.client` peut lever une assertion.
+      // On évite de bloquer l'application : le listener sera simplement désactivé.
+      // (L'app normale initialise Supabase dans `main()`.)
+      debugPrint('[SessionExpirationListener] disabled: $e\n$st');
+    }
   }
 
   void _handleSessionEvent(SessionEvent event) {
@@ -108,21 +116,28 @@ class _SessionExpirationListenerState
     );
   }
 
-  /// Nettoie l'état local (panier, favoris) et redirige vers le login.
+  /// Nettoie l'état local (panier, favoris) et redirige vers l'accueil.
   void _clearStateAndRedirect() {
     ref.invalidate(cartProvider);
     ref.invalidate(favoritesProvider);
-    Supabase.instance.client.auth.signOut();
+    try {
+      Supabase.instance.client.auth.signOut();
+    } catch (_) {
+      // Ignore si Supabase n'est pas initialisé.
+    }
 
     if (mounted) {
-      context.go(AppRoutes.login);
+      // Revenir sur Home pour éviter le "bounce" vers Login :
+      // ProfileScreen peut rester dans l'arbre et rediriger quand user == null.
+      ref.read(mainNavIndexProvider.notifier).state = 0;
+      context.go(AppRoutes.main);
     }
   }
 
   @override
   void dispose() {
     _sub?.cancel();
-    _sessionManager.dispose();
+    _sessionManager?.dispose();
     super.dispose();
   }
 

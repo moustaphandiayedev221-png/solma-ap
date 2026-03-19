@@ -42,13 +42,11 @@ class FeaturedProductCard extends ConsumerWidget {
           ),
           child: Material(
             color: cardColor,
-            elevation: 0,
             borderRadius: BorderRadius.circular(18),
             clipBehavior: Clip.antiAlias,
           child: Padding(
             padding: EdgeInsets.all(r.isCompactSmall ? 10 : 12),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
                 flex: 5,

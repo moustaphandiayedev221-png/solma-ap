@@ -44,7 +44,6 @@ class ConnectionToast extends StatelessWidget {
                   boxShadow: AppShadows.card(context),
                   border: Border.all(
                     color: theme.colorScheme.outline.withValues(alpha: 0.2),
-                    width: 1,
                   ),
                 ),
                 child: ConstrainedBox(

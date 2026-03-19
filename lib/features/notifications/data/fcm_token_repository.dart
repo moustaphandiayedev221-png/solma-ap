@@ -21,9 +21,7 @@ class FcmTokenRepository {
     if (kIsWeb) return null;
     final messaging = FirebaseMessaging.instance;
     final settings = await messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
+      
     );
     if (settings.authorizationStatus != AuthorizationStatus.authorized &&
         settings.authorizationStatus != AuthorizationStatus.provisional) {

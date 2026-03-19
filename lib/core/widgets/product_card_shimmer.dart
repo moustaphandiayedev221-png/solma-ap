@@ -33,11 +33,13 @@ class ProductCardShimmer extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              height: 160,
-              decoration: BoxDecoration(
-                color: base,
-                borderRadius: BorderRadius.circular(16),
+            Flexible(
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 80, maxHeight: 160),
+                decoration: BoxDecoration(
+                  color: base,
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -58,7 +60,7 @@ class ProductCardShimmer extends StatelessWidget {
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
-            const Spacer(),
+            const SizedBox(height: 8),
             Container(
               height: 44,
               decoration: BoxDecoration(

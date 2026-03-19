@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/utils/user_friendly_error.dart';
 import '../../../../core/widgets/app_loader.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/error_retry_widget.dart';
 import '../../../../gen_l10n/app_localizations.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -67,10 +69,18 @@ class AddressesScreen extends ConsumerWidget {
                       onTap: () => context.push('${AppRoutes.addressEdit}/${a.id}'),
                       onSetDefault: () async {
                         final user = ref.read(currentUserProvider);
-                        if (user != null) {
+                        if (user == null) return;
+                        try {
                           await ref.read(addressRepositoryProvider).setDefault(user.id, a.id);
                           ref.invalidate(userAddressesProvider);
                           ref.invalidate(defaultAddressProvider);
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          AppToast.show(
+                            context,
+                            message: userFriendlyErrorMessage(context, e),
+                            isError: true,
+                          );
                         }
                       },
                     ),

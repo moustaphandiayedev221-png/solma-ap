@@ -63,8 +63,10 @@ class ProductListByCategoryScreen extends ConsumerWidget {
     final category = categoriesAsync.valueOrNull?.where(
       (c) => c.slug.toLowerCase() == resolvedSlug,
     ).firstOrNull;
-    final title = category?.name ??
-        (resolvedSlug == 'men'
+    // Priorité nom depuis Supabase (name_fr/name_en) ; fallback l10n si catégorie non chargée
+    final title = (category != null && category.name.isNotEmpty)
+        ? category.name
+        : (resolvedSlug == 'men'
             ? l10n.categoryMen
             : resolvedSlug == 'women'
                 ? l10n.categoryWomen
@@ -130,7 +132,6 @@ class ProductListByCategoryScreen extends ConsumerWidget {
                 onTap: () => context.pushProductDetail(
                   product.id,
                   imageUrl: product.firstImageUrl,
-                  heroSource: 'card',
                   heroTagSuffix: '$i',
                 ),
                 onAddCart: () =>
@@ -143,7 +144,7 @@ class ProductListByCategoryScreen extends ConsumerWidget {
         },
         loading: () => const KeyedSubtree(
           key: ValueKey('product_list_category_loading'),
-          child: ProductGridShimmer(itemCount: 6),
+          child: ProductGridShimmer(),
         ),
         error: (err, _) => ErrorRetryWidget(
           error: err,

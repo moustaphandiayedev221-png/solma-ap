@@ -1,5 +1,23 @@
 /// Adresse de livraison (table public.addresses).
 class AddressModel {
+
+  factory AddressModel.fromJson(Map<String, dynamic> json) {
+    return AddressModel(
+      id: json['id'] as String,
+      userId: json['user_id'] as String,
+      label: json['label'] as String?,
+      fullName: json['full_name'] as String,
+      line1: json['line1'] as String,
+      line2: json['line2'] as String?,
+      city: json['city'] as String,
+      postalCode: json['postal_code'] as String?,
+      country: json['country'] as String,
+      region: json['region'] as String?,
+      countryCode: json['country_code'] as String?,
+      phone: json['phone'] as String?,
+      isDefault: json['is_default'] as bool? ?? false,
+    );
+  }
   const AddressModel({
     required this.id,
     required this.userId,
@@ -55,24 +73,6 @@ class AddressModel {
         'phone': phone,
         'is_default': isDefault,
       };
-
-  factory AddressModel.fromJson(Map<String, dynamic> json) {
-    return AddressModel(
-      id: json['id'] as String,
-      userId: json['user_id'] as String,
-      label: json['label'] as String?,
-      fullName: json['full_name'] as String,
-      line1: json['line1'] as String,
-      line2: json['line2'] as String?,
-      city: json['city'] as String,
-      postalCode: json['postal_code'] as String?,
-      country: json['country'] as String,
-      region: json['region'] as String?,
-      countryCode: json['country_code'] as String?,
-      phone: json['phone'] as String?,
-      isDefault: json['is_default'] as bool? ?? false,
-    );
-  }
 
   AddressModel copyWith({
     String? id,

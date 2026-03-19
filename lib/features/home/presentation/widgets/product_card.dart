@@ -93,7 +93,6 @@ class ProductCard extends StatelessWidget {
             ),
             child: Material(
               color: cardColor,
-              elevation: 0,
               borderRadius: radius,
               clipBehavior: Clip.antiAlias,
             child: Container(

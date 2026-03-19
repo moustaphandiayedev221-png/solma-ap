@@ -73,7 +73,6 @@ class _FaqExpansionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return SoftCard(
       padding: EdgeInsets.zero,
-      onTap: null,
       child: Theme(
         data: theme.copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(

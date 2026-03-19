@@ -4,12 +4,14 @@ import '../../../../core/theme/app_shadows.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../gen_l10n/app_localizations.dart';
+import '../../../../core/utils/user_friendly_error.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../data/native_auth_service.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/social_auth_button.dart';
+import '../../../main_navigation/providers/main_nav_index_provider.dart';
 
 /// Écran de connexion — design moderne premium avec OAuth
 class LoginScreen extends ConsumerStatefulWidget {
@@ -75,7 +77,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       context.go(AppRoutes.main);
     } catch (e) {
       if (!mounted) return;
-      AppToast.show(context, message: AppLocalizations.of(context)!.errorPrefix(e.toString()), isError: true);
+      AppToast.show(
+        context,
+        message: userFriendlyErrorMessage(context, e),
+        isError: true,
+      );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -92,7 +98,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       if (e is UserCanceledAuthException) {
         AppToast.show(context, message: AppLocalizations.of(context)!.connectionCancelled);
       } else {
-        AppToast.show(context, message: AppLocalizations.of(context)!.errorPrefix(e.toString()), isError: true);
+        AppToast.show(
+          context,
+          message: userFriendlyErrorMessage(context, e),
+          isError: true,
+        );
       }
     } finally {
       if (mounted) setState(() => _isGoogleLoading = false);
@@ -110,7 +120,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       if (e is UserCanceledAuthException) {
         AppToast.show(context, message: AppLocalizations.of(context)!.connectionCancelled);
       } else {
-        AppToast.show(context, message: AppLocalizations.of(context)!.errorPrefix(e.toString()), isError: true);
+        AppToast.show(
+          context,
+          message: userFriendlyErrorMessage(context, e),
+          isError: true,
+        );
       }
     } finally {
       if (mounted) setState(() => _isAppleLoading = false);
@@ -163,21 +177,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               SizedBox(
                 width: double.infinity,
                 child: PrimaryButton(
-                  label: l10n.resetPasswordSent.split(' ').first,
+                  label: l10n.sendResetLink,
                   onPressed: () async {
                     if (emailCtrl.text.trim().isEmpty) return;
+                    final email = emailCtrl.text.trim();
                     final navigator = Navigator.of(ctx);
+                    final parentContext = context;
                     try {
-                      await ref.read(authRepositoryProvider).resetPassword(
-                        emailCtrl.text.trim(),
+                      await ref.read(authRepositoryProvider).resetPassword(email);
+                      if (!parentContext.mounted) return;
+                      navigator.pop();
+                      AppToast.show(parentContext, message: l10n.resetPasswordSent);
+                      parentContext.go(
+                        '${AppRoutes.resetPassword}?email=${Uri.encodeComponent(email)}',
                       );
-                      if (ctx.mounted) navigator.pop();
-                      if (context.mounted) {
-                        AppToast.show(context, message: l10n.resetPasswordSent);
-                      }
                     } catch (e) {
-                      if (context.mounted) {
-                        AppToast.show(context, message: l10n.errorGeneric, isError: true);
+                      if (parentContext.mounted) {
+                        AppToast.show(
+                          parentContext,
+                          message: userFriendlyErrorMessage(parentContext, e),
+                          isError: true,
+                        );
                       }
                     }
                   },
@@ -195,8 +215,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final isDark = theme.brightness == Brightness.dark;
+    final canPop = Navigator.of(context).canPop();
 
     return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.chevron_left),
+          onPressed: () {
+            if (canPop) {
+              context.pop();
+              return;
+            }
+            // Cas d'une redirection : aucune route précédente.
+            // Retourne sur l'accueil et mets l'onglet Profile.
+            ref.read(mainNavIndexProvider.notifier).state = 4;
+            context.go(AppRoutes.main);
+          },
+        ),
+      ),
       body: SafeArea(
         child: FadeTransition(
           opacity: _fadeAnimation,
@@ -220,20 +256,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                         ),
                         child: Material(
                           color: theme.colorScheme.primary,
-                          elevation: 0,
                           borderRadius: BorderRadius.circular(20),
                           clipBehavior: Clip.antiAlias,
                           child: SizedBox(
-                          width: 72,
+                          width: 140,
                           height: 72,
                           child: Center(
                             child: Text(
-                              'C',
+                              'IMASITI',
                               style: TextStyle(
-                                fontSize: 36,
+                                fontSize: 22,
                                 fontWeight: FontWeight.w800,
                                 color: theme.colorScheme.onPrimary,
-                                letterSpacing: -1,
+                                letterSpacing: 2,
                               ),
                             ),
                           ),
@@ -337,7 +372,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         SocialIconButton(
-                          icon: const GoogleIcon(size: 24),
+                          icon: const GoogleIcon(),
                           onPressed: _loginWithGoogle,
                           isLoading: _isGoogleLoading,
                         ),

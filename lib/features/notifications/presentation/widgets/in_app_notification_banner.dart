@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/config/image_config.dart';
 import '../../../../core/router/app_router.dart';
 import '../../data/notification_deep_link_handler.dart';
 import '../../data/notification_model.dart';
@@ -102,21 +103,30 @@ class _BannerCardState extends State<_BannerCard> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: theme.colorScheme.primary.withValues(alpha: 0.3),
-                width: 1,
               ),
             ),
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primary.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    Icons.notifications_rounded,
-                    color: theme.colorScheme.primary,
-                    size: 24,
+                  child: ClipOval(
+                    child: Image.asset(
+                      ImageConfig.appIcon,
+                      width: 28,
+                      height: 28,
+                      fit: BoxFit.cover,
+                      cacheWidth: 112,
+                      cacheHeight: 112,
+                      errorBuilder: (_, __, ___) => Icon(
+                        Icons.shopping_bag_outlined,
+                        color: theme.colorScheme.primary,
+                        size: 28,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),

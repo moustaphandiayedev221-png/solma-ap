@@ -1,5 +1,16 @@
 /// Modèle d'un événement de suivi de commande.
 class TrackingModel {
+
+  factory TrackingModel.fromJson(Map<String, dynamic> json) {
+    return TrackingModel(
+      id: json['id'] as String,
+      orderId: json['order_id'] as String,
+      status: json['status'] as String,
+      description: json['description'] as String?,
+      location: json['location'] as String?,
+      createdAt: DateTime.parse(json['created_at'] as String),
+    );
+  }
   const TrackingModel({
     required this.id,
     required this.orderId,
@@ -22,17 +33,6 @@ class TrackingModel {
   final String? location;
 
   final DateTime createdAt;
-
-  factory TrackingModel.fromJson(Map<String, dynamic> json) {
-    return TrackingModel(
-      id: json['id'] as String,
-      orderId: json['order_id'] as String,
-      status: json['status'] as String,
-      description: json['description'] as String?,
-      location: json['location'] as String?,
-      createdAt: DateTime.parse(json['created_at'] as String),
-    );
-  }
 }
 
 /// Les étapes possibles du suivi de commande, dans l'ordre logique.

@@ -90,7 +90,7 @@ class _ConnectionElegantPlaceholderState
     if (isConnection) {
       // Même rendu que le chargement : l'utilisateur voit un shimmer, pas d'erreur.
       if (widget.useSliver) {
-        return const ProductRowShimmer(rowCount: 2);
+        return const ProductRowShimmer();
       }
       final l10n = AppLocalizations.of(context)!;
       return Center(

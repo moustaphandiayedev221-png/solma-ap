@@ -143,12 +143,13 @@ final productsBySectionProvider =
     cache,
     cacheKey,
     () async {
-      if (section == 'popular') return repo.getPopularProducts(limit: 50);
-      if (section == 'sports') return repo.getSportsProducts(limit: 50);
-      if (section == 'new') return repo.getNewProducts(limit: 50);
-      if (section == 'tenues-africaines') return repo.getTenuesAfricainesProducts(limit: 50);
-      if (section == 'sacs-a-main') return repo.getSacsAMainProducts(limit: 50);
-      return repo.getProductsBySection(section, limit: 50);
+      const limit = 200;
+      if (section == 'popular') return repo.getPopularProducts(limit: limit);
+      if (section == 'sports') return repo.getSportsProducts(limit: limit);
+      if (section == 'new') return repo.getNewProducts(limit: limit);
+      if (section == 'tenues-africaines') return repo.getTenuesAfricainesProducts(limit: limit);
+      if (section == 'sacs-a-main') return repo.getSacsAMainProducts(limit: limit);
+      return repo.getProductsBySection(section, limit: limit);
     },
   );
 });
@@ -164,7 +165,7 @@ final sectionProductsByCategoryProvider =
           categoryFilter.toLowerCase() == 'all'
       ? null
       : categoryFilter;
-  final cacheKey = 'section_${sectionKey}_$categoryFilter';
+  final cacheKey = 'section_${sectionKey}_${categoryFilter}';
   return _fetchWithCache(
     repo,
     cache,
@@ -184,22 +185,23 @@ final productByIdProvider = FutureProvider.family<ProductModel?, String>((ref, i
 
 /// Tous les produits (pour la page recherche quand le champ est vide).
 final allProductsProvider = FutureProvider<List<ProductModel>>((ref) async {
-  return ref.read(productRepositoryProvider).getProducts(limit: 80);
+  return ref.read(productRepositoryProvider).getProducts(limit: 500);
 });
 
 /// Recherche produits par nom (query vide = liste vide, pas d'appel API).
 final searchProductsProvider =
     FutureProvider.family<List<ProductModel>, String>((ref, query) async {
   if (query.trim().isEmpty) return [];
-  return ref.read(productRepositoryProvider).searchProducts(query, limit: 30);
+  return ref.read(productRepositoryProvider).searchProducts(query);
 });
 
 /// Produits filtrés par slug de catégorie (ex. men, women, kids). Si slug == "All", retourne [] (pas d'appel API).
+/// Limit 500 pour afficher tous les produits de la catégorie.
 final productsByCategoryProvider =
     FutureProvider.family<List<ProductModel>, String>((ref, categorySlug) async {
   if (categorySlug.isEmpty || categorySlug == 'All') return [];
   return ref.read(productRepositoryProvider).getProducts(
         categorySlug: categorySlug,
-        limit: 50,
+        limit: 500,
       );
 });

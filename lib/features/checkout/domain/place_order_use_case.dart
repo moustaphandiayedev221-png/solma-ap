@@ -1,9 +1,8 @@
+import '../../../core/config/checkout_config.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../cart/presentation/providers/cart_provider.dart';
 import '../../checkout/data/order_repository.dart';
-import '../../checkout/data/stripe_payment_service.dart';
 import '../../notifications/data/notifications_repository.dart';
-import '../../../core/config/env_config.dart';
 import '../../profile/data/address_model.dart';
 
 /// Résultat du placement de commande.
@@ -14,14 +13,13 @@ enum PlaceOrderResult { success, cancelled, noItems, noAddress, error }
 /// Centralise :
 /// - Validation (panier non vide, adresse définie)
 /// - Calcul du total (sous-total + livraison)
-/// - Paiement Stripe si carte sélectionnée
 /// - Création de la commande en base
 /// - Notification de confirmation
 class PlaceOrderUseCase {
   const PlaceOrderUseCase({
     required this.orderRepository,
     required this.notificationsRepository,
-    this.shippingCost = 10.0,
+    this.shippingCost = CheckoutConfig.defaultShippingAmount,
   });
 
   final OrderRepository orderRepository;
@@ -35,13 +33,11 @@ class PlaceOrderUseCase {
   /// [items] : lignes du panier avec produit et quantité.
   /// [userId] : ID de l'utilisateur authentifié.
   /// [defaultAddress] : adresse de livraison par défaut (null = pas d'adresse).
-  /// [paymentMethod] : 'delivery', 'mobileMoney', ou 'card'.
   /// [languageCode] : code langue pour la notification ('fr', 'en'). Par défaut 'fr'.
   Future<PlaceOrderResult> execute({
     required List<CartItemWithProduct> items,
     required String userId,
     AddressModel? defaultAddress,
-    required String paymentMethod,
     String languageCode = 'fr',
   }) async {
     // 1. Validation
@@ -54,18 +50,7 @@ class PlaceOrderUseCase {
           items.fold<double>(0, (sum, line) => sum + line.lineTotal);
       final total = subtotal + shippingCost;
 
-      // 3. Paiement Stripe si carte
-      if (paymentMethod == 'card' &&
-          EnvConfig.stripePublishableKey.isNotEmpty) {
-        final paid = await StripePaymentService().presentPaymentSheet(
-          amountCents: (total * 100).round(),
-          currency: 'eur',
-          merchantDisplayName: 'SOLMA',
-        );
-        if (!paid) return PlaceOrderResult.cancelled;
-      }
-
-      // 4. Construction des lignes de commande
+      // 3. Construction des lignes de commande
       final orderItems = items
           .map((e) => OrderItemModel(
                 productId: e.product.id,
@@ -87,7 +72,7 @@ class PlaceOrderUseCase {
         'phone': defaultAddress.phone,
       };
 
-      // 5. Création de la commande
+      // 4. Création de la commande
       final orderId = await orderRepository.createOrder(
         userId: userId,
         total: total,
@@ -95,7 +80,7 @@ class PlaceOrderUseCase {
         items: orderItems,
       );
 
-      // 6. Notification (non bloquante)
+      // 5. Notification (non bloquante)
       try {
         await notificationsRepository.notifyOrderPlaced(
           userId: userId,

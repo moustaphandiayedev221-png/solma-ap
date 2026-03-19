@@ -80,7 +80,11 @@ final myNotificationsProvider =
   final user = ref.watch(currentUserProvider);
   if (user == null) return [];
   final repo = ref.watch(notificationsRepositoryProvider);
-  return repo.getMyNotificationsSimple(user.id);
+  final accountCreatedAt = DateTime.tryParse(user.createdAt);
+  return repo.getMyNotificationsSimple(
+    user.id,
+    accountCreatedAt: accountCreatedAt,
+  );
 });
 
 /// Nombre de notifications non lues (pour badge)

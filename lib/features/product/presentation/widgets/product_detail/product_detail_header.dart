@@ -74,7 +74,6 @@ class _BackButton extends StatelessWidget {
           shape: BoxShape.circle,
           border: Border.all(
             color: theme.dividerColor.withValues(alpha: 0.3),
-            width: 1,
           ),
         ),
         child: Icon(

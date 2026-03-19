@@ -17,12 +17,8 @@ class ProductDetailSpecifications extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final specs = <_SpecRow>[
-      _SpecRow(
-        l10n.selectSize,
-        product.sizes.isNotEmpty
-            ? product.sizes.join(', ')
-            : ProductDetailConstants.defaultSizes.join(', '),
-      ),
+      if (product.sizes.isNotEmpty)
+        _SpecRow(l10n.selectSize, product.sizes.join(', ')),
       if (product.colors.isNotEmpty)
         _SpecRow(
           l10n.colors,

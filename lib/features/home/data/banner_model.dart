@@ -1,7 +1,42 @@
 import 'package:flutter/material.dart';
 
-/// Modèle bannière (aligné sur la table Supabase banners)
+/// Modèle bannière (aligné sur la table Supabase banners).
+/// Application en français uniquement (title_fr, cta_text_fr, etc.).
 class BannerModel {
+  static String? _pickFr(Map<String, dynamic> j, String fallbackKey, String frKey) {
+    if (j[frKey] != null && (j[frKey] as String).isNotEmpty) {
+      return j[frKey] as String;
+    }
+    final v = j[fallbackKey];
+    return v != null ? v as String : null;
+  }
+
+  factory BannerModel.fromJson(Map<String, dynamic> json) {
+    final title = _pickFr(json, 'title', 'title_fr') ?? json['title'] as String? ?? '';
+    final subtitle = _pickFr(json, 'subtitle', 'subtitle_fr');
+    final accentText = _pickFr(json, 'accent_text', 'accent_text_fr');
+    final ctaText = _pickFr(json, 'cta_text', 'cta_text_fr') ??
+        json['cta_text'] as String? ??
+        'Acheter';
+    return BannerModel(
+      id: json['id'] as String,
+      title: title,
+      subtitle: subtitle,
+      imageUrl: json['image_url'] as String,
+      linkUrl: json['link_url'] as String?,
+      accentText: accentText,
+      accentValue: json['accent_value'] as String?,
+      ctaText: ctaText,
+      gradientStart: json['gradient_start'] as String?,
+      gradientEnd: json['gradient_end'] as String?,
+      watermark: json['watermark'] as String?,
+      tagline: json['tagline'] as String?,
+      accentColor: json['accent_color'] as String?,
+      shoeAngle: (json['shoe_angle'] as num?)?.toDouble() ?? -0.25,
+      sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
+      isActive: json['is_active'] as bool? ?? true,
+    );
+  }
   const BannerModel({
     required this.id,
     required this.title,
@@ -10,7 +45,7 @@ class BannerModel {
     this.linkUrl,
     this.accentText,
     this.accentValue,
-    this.ctaText = 'Shop Now',
+    this.ctaText = 'Acheter',
     this.gradientStart,
     this.gradientEnd,
     this.watermark,
@@ -62,26 +97,5 @@ class BannerModel {
     String h = hex.replaceAll('#', '');
     if (h.length == 6) h = 'FF$h';
     return Color(int.parse(h, radix: 16));
-  }
-
-  factory BannerModel.fromJson(Map<String, dynamic> json) {
-    return BannerModel(
-      id: json['id'] as String,
-      title: json['title'] as String,
-      subtitle: json['subtitle'] as String?,
-      imageUrl: json['image_url'] as String,
-      linkUrl: json['link_url'] as String?,
-      accentText: json['accent_text'] as String?,
-      accentValue: json['accent_value'] as String?,
-      ctaText: json['cta_text'] as String? ?? 'Shop Now',
-      gradientStart: json['gradient_start'] as String?,
-      gradientEnd: json['gradient_end'] as String?,
-      watermark: json['watermark'] as String?,
-      tagline: json['tagline'] as String?,
-      accentColor: json['accent_color'] as String?,
-      shoeAngle: (json['shoe_angle'] as num?)?.toDouble() ?? -0.25,
-      sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
-      isActive: json['is_active'] as bool? ?? true,
-    );
   }
 }

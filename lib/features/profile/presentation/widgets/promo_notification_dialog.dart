@@ -46,7 +46,6 @@ class PromoNotificationDialog extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         clipBehavior: Clip.antiAlias,
         color: isDark ? theme.colorScheme.surfaceContainerHighest : Colors.white,
-        elevation: 0,
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),

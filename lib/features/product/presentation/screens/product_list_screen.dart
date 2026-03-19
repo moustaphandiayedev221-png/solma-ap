@@ -6,6 +6,7 @@ import '../../../../core/router/navigation_extensions.dart';
 import '../../../../core/widgets/connection_elegant_placeholder.dart';
 import '../../../../core/widgets/product_list_shimmer.dart';
 import '../../../../gen_l10n/app_localizations.dart';
+import '../../../sections/data/section_model.dart';
 import '../../../sections/presentation/providers/sections_provider.dart';
 import '../providers/product_provider.dart';
 import '../../../cart/presentation/providers/cart_provider.dart';
@@ -36,15 +37,13 @@ class ProductListScreen extends ConsumerWidget {
     return const Color(0xFF9E9E9E);
   }
 
-  String _titleFromL10n(AppLocalizations l10n) {
-    return switch (section) {
-      'popular' => l10n.sectionPopular,
-      'sports' => l10n.sectionSports,
-      'new' => l10n.sectionNew,
-      'tenues-africaines' => l10n.sectionTenuesAfricaines,
-      'sacs-a-main' => l10n.sectionSacsAMain,
-      _ => section,
-    };
+  /// Titre depuis Supabase (sections).
+  /// Pas de fallback "smoke" via l10n : si le titre n'est pas trouvé,
+  /// on retourne simplement la clé technique.
+  String _resolveTitle(List<SectionModel>? sections) {
+    final s = sections?.where((e) => e.key == section).firstOrNull;
+    if (s != null && s.displayName.isNotEmpty) return s.displayName;
+    return section;
   }
 
   @override
@@ -53,8 +52,8 @@ class ProductListScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final r = context.responsive;
     final sectionsAsync = ref.watch(sectionsProvider);
-    final sectionModel = sectionsAsync.valueOrNull?.where((s) => s.key == section).firstOrNull;
-    final title = sectionModel?.displayName ?? _titleFromL10n(l10n);
+    final sections = sectionsAsync.valueOrNull;
+    final title = sectionsAsync.valueOrNull == null ? '' : _resolveTitle(sections);
     final productsAsync = ref.watch(productsBySectionProvider(section));
 
     return Scaffold(
@@ -63,7 +62,7 @@ class ProductListScreen extends ConsumerWidget {
           icon: const Icon(Icons.chevron_left),
           onPressed: () => context.pop(),
         ),
-        title: Text(title),
+        title: title.isEmpty ? const SizedBox.shrink() : Text(title),
         foregroundColor: theme.colorScheme.onSurface,
         elevation: 0,
       ),
@@ -115,7 +114,6 @@ class ProductListScreen extends ConsumerWidget {
                 onTap: () => context.pushProductDetail(
                   product.id,
                   imageUrl: product.firstImageUrl,
-                  heroSource: 'card',
                   heroTagSuffix: '$i',
                 ),
                 onAddCart: () =>
@@ -128,7 +126,7 @@ class ProductListScreen extends ConsumerWidget {
         },
         loading: () => const KeyedSubtree(
           key: ValueKey('product_list_loading'),
-          child: ProductGridShimmer(itemCount: 6),
+          child: ProductGridShimmer(),
         ),
         error: (err, _) => ConnectionElegantPlaceholder(
           error: err,

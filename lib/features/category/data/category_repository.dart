@@ -11,7 +11,8 @@ class CategoryRepository {
 
   static const String _table = 'categories';
 
-  /// Liste toutes les catégories, triées par name, sans doublon de slug
+  /// Liste toutes les catégories, triées par name, sans doublon de slug.
+  /// Application en français uniquement.
   Future<List<CategoryModel>> getCategories() async {
     final res = await _client
         .from(_table)

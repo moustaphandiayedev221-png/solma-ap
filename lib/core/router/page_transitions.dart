@@ -12,7 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 /// Transition par défaut : fade + léger slide vers le haut.
-/// Utilisée pour : onboarding, login, signup, settings.
+/// Utilisée pour : login, signup, settings.
 CustomTransitionPage<void> buildFadeSlideTransition({
   required BuildContext context,
   required GoRouterState state,

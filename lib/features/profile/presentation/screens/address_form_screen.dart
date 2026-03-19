@@ -3,6 +3,7 @@ import 'package:country_state_city/country_state_city.dart' as csc;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/utils/user_friendly_error.dart';
 import '../../../../gen_l10n/app_localizations.dart';
 import '../../../../core/widgets/app_loader.dart';
 import '../../../../core/widgets/app_toast.dart';
@@ -146,7 +147,6 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
         line1: _line1Controller.text.trim(),
         line2: _line2Controller.text.trim().isEmpty ? null : _line2Controller.text.trim(),
         city: _selectedRegion ?? '',
-        postalCode: null,
         country: country,
         region: _selectedRegion,
         countryCode: countryCode,
@@ -165,7 +165,11 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       context.pop();
     } catch (e) {
       if (!mounted) return;
-      AppToast.show(context, message: AppLocalizations.of(context)!.errorGeneric, isError: true);
+      AppToast.show(
+        context,
+        message: userFriendlyErrorMessage(context, e),
+        isError: true,
+      );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -329,10 +333,8 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                     showOnlyCountryWhenClosed: true,
                     favorite: const ['SN', 'FR', 'BF', 'CI', 'US', 'GB', 'DE'],
                     padding: EdgeInsets.zero,
-                    hideMainText: false,
                     showFlagMain: true,
                     showFlagDialog: true,
-                    hideSearch: false,
                     flagWidth: 28,
                   ),
                 );
@@ -341,14 +343,13 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
             if (_regions.isNotEmpty) ...[
               const SizedBox(height: 16),
               DropdownButtonFormField<String?>(
-                value: _selectedRegion,
+                initialValue: _selectedRegion,
                 decoration: InputDecoration(
                   labelText: l10n.regionOptional,
                   border: const OutlineInputBorder(),
                 ),
                 items: [
-                  DropdownMenuItem<String>(
-                    value: null,
+                  DropdownMenuItem<String?>(
                     child: Text('— ${l10n.region}'),
                   ),
                   ..._regions.map((s) => DropdownMenuItem<String>(
@@ -373,8 +374,6 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                     onChanged: (c) => setState(() => _selectedPhoneCode = c),
                     onInit: (c) => _selectedPhoneCode ??= c,
                     initialSelection: _initialPhoneSelection,
-                    showCountryOnly: false,
-                    showOnlyCountryWhenClosed: false,
                     favorite: const ['+221', '+33', '+226', '+225', '+1', '+44', '+49'],
                     padding: EdgeInsets.zero,
                     textStyle: theme.textTheme.bodyLarge?.copyWith(
@@ -382,10 +381,8 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                       color: theme.colorScheme.onSurface,
                     ),
                     flagWidth: 28,
-                    hideSearch: false,
                     showFlagMain: true,
                     showFlagDialog: true,
-                    alignLeft: false,
                   ),
                   Container(
                     width: 1,

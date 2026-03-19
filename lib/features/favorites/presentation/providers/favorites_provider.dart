@@ -142,6 +142,7 @@ final favoritesCountProvider = Provider<int>((ref) {
 
 /// Liste des produits favoris (pour l'écran Wishlist).
 /// Toutes les requêtes sont lancées en parallèle via Future.wait().
+/// Les produits supprimés (productById retourne null) sont filtrés automatiquement.
 final wishlistProductsProvider =
     FutureProvider<List<ProductModel>>((ref) async {
   final ids = ref.watch(favoritesProvider);
